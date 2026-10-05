@@ -344,8 +344,7 @@ export default function PlotRankingList({ rankingData }) {
   const snapshotRef = useRef(null);
   const loadingRef = useRef(false);
 
-  const rawPlots = rankingData?.[DATA_KEYS[subTab]] || [];
-  const plots = useMemo(() => applyFilter(rawPlots, filter.sortBy, filter.direction), [rawPlots, filter]);
+  const plots = useMemo(() => applyFilter(rankingData?.[DATA_KEYS[subTab]] || [], filter.sortBy, filter.direction), [rankingData, subTab, filter]);
 
   const displayCount = getDisplayCount(stepIndex);
   const visiblePlots = plots.slice(0, displayCount);
@@ -407,7 +406,6 @@ export default function PlotRankingList({ rankingData }) {
 
       const node = snapshotRef.current;
       // Force layout flush before capture
-      // eslint-disable-next-line no-unused-expressions
       node.offsetHeight;
 
       // Capture in vertical slices and stitch — a one-shot canvas would be
@@ -499,11 +497,11 @@ export default function PlotRankingList({ rankingData }) {
         </div>
       ) : (
         <>
-          {/* Top 10 — 5x2 (390: 2열) CharCard 그리드 */}
+          {/* 모바일은 세 열로 나누어 첫 화면의 이미지 높이를 줄인다. */}
           {visiblePlots.length > 0 && (
-            <div className="mb-5 grid grid-cols-2 sm:grid-cols-5 gap-3 xl:gap-4">
+            <div className="plot-grid">
               {visiblePlots.slice(0, 10).map((plot, i) => (
-                <PlotTopCard key={plot.id} plot={plot} rank={i + 1} priority={i === 0} />
+                <PlotTopCard key={plot.id} plot={plot} rank={plot.rank} priority={i === 0} />
               ))}
             </div>
           )}
@@ -512,8 +510,8 @@ export default function PlotRankingList({ rankingData }) {
           {visiblePlots.length > 10 && (
             <div className="eb-panel overflow-hidden">
               <div className={listCols === 2 ? 'flex flex-col lg:grid lg:grid-cols-2' : 'flex flex-col'}>
-                {visiblePlots.slice(10).map((plot, i) => (
-                  <PlotRow key={plot.id} plot={plot} rank={i + 11} />
+                {visiblePlots.slice(10).map((plot) => (
+                  <PlotRow key={plot.id} plot={plot} rank={plot.rank} />
                 ))}
               </div>
             </div>

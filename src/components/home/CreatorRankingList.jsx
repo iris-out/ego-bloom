@@ -4,13 +4,13 @@ import { proxyThumbnailUrl } from '../../utils/imageUtils';
 import { getCreatorTier, formatEloScore } from '../../utils/tierCalculator';
 import { getCreatorTierMeta, formatTierDivision } from '../../design/tiers';
 import { useCreatorRankings } from '../../hooks/useCreatorRankings';
-import { useIsPC } from '../../hooks/useMediaQuery';
+import Delta from '../ui/Delta';
+import RankMark from '../ui/RankMark';
 import PlayerCard from '../ui/PlayerCard';
 import TierMark from '../ui/TierMark';
 import Num from '../ui/Num';
 
 const PAGE_SIZE = 20;
-const TOTAL_PAGES = 5;
 
 function getTierKey(tierName = '') {
   const t = tierName.toUpperCase();
@@ -49,7 +49,7 @@ function CreatorRow({ creator, globalRank, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      disabled={!creator.handle}
+      disabled={!creator.handle && !creator.id}
       className="eb-row flex w-full items-center gap-3 px-3 text-left"
       style={{ height: 56, borderBottom: '1px solid var(--line)' }}
     >
@@ -57,7 +57,7 @@ function CreatorRow({ creator, globalRank, onClick }) {
         className="shrink-0 text-right tabular-nums"
         style={{ width: 32, fontFamily: 'var(--font-display)', fontSize: 18, color: 'var(--fg-2)' }}
       >
-        {globalRank + 1}
+        <RankMark rank={globalRank + 1} />
       </span>
 
       <div className="shrink-0 rounded-full overflow-hidden" style={{ width: 36, height: 36, background: 'var(--surface-2)' }}>
@@ -76,7 +76,7 @@ function CreatorRow({ creator, globalRank, onClick }) {
 
       <div className="min-w-0 flex-1">
         <p className="t-body truncate" style={{ color: 'var(--fg)' }}>{creator.nickname}</p>
-        <p className="t-small truncate" style={{ color: 'var(--fg-2)' }}>@{creator.handle}</p>
+        <div className="flex items-center gap-2"><p className="t-small truncate" style={{ color: 'var(--fg-2)' }}>@{creator.handle}</p><Delta value={creator.rank_change} format={n => `${n}위`} /></div>
       </div>
 
       <div className="hidden sm:flex shrink-0 items-center gap-1.5">
@@ -98,66 +98,21 @@ function CreatorRow({ creator, globalRank, onClick }) {
   );
 }
 
-// ── 시상대 (rank 1~3) — 1200: 2·1·3 순서, 390: #1 전체폭 + #2/#3 나란히 ──
-function Podium({ creators, onSelect, isPC }) {
-  const [first, second, third] = creators;
-  const columns = isPC ? '240px 280px 240px' : '1fr 1fr';
-  const areas = isPC ? "'second first third'" : "'first first' 'second third'";
-
-  return (
-    <div
-      className="grid gap-3 sm:gap-4 justify-center"
-      style={{ gridTemplateColumns: columns, gridTemplateAreas: areas, alignItems: 'end' }}
-    >
-      <div style={{ gridArea: 'first', transform: isPC ? 'translateY(-16px)' : undefined }} className={isPC ? undefined : 'mx-auto w-full max-w-[320px]'}>
-        <PlayerCard
-          name={first.nickname}
-          handle={first.handle}
-          avatarUrl={first.profile_image_url ? proxyThumbnailUrl(first.profile_image_url, 320) : null}
-          tier={deriveTierMeta(first).tierKey}
-          division={deriveTierMeta(first).division}
-          eloRaw={first.elo_score}
-          stats={creatorStats(first)}
-          rank={1}
-          onClick={() => onSelect(first.handle)}
-        />
-      </div>
-      <div style={{ gridArea: 'second' }}>
-        <PlayerCard
-          name={second.nickname}
-          handle={second.handle}
-          avatarUrl={second.profile_image_url ? proxyThumbnailUrl(second.profile_image_url, 240) : null}
-          tier={deriveTierMeta(second).tierKey}
-          division={deriveTierMeta(second).division}
-          eloRaw={second.elo_score}
-          stats={creatorStats(second)}
-          rank={2}
-          compact={!isPC}
-          onClick={() => onSelect(second.handle)}
-        />
-      </div>
-      <div style={{ gridArea: 'third' }}>
-        <PlayerCard
-          name={third.nickname}
-          handle={third.handle}
-          avatarUrl={third.profile_image_url ? proxyThumbnailUrl(third.profile_image_url, 240) : null}
-          tier={deriveTierMeta(third).tierKey}
-          division={deriveTierMeta(third).division}
-          eloRaw={third.elo_score}
-          stats={creatorStats(third)}
-          rank={3}
-          compact={!isPC}
-          onClick={() => onSelect(third.handle)}
-        />
-      </div>
-    </div>
-  );
+function Podium({ creators, onSelect }) {
+  return <div className="creator-podium" aria-label="상위 3위 제작자">
+    {creators.map((creator, index) => <PlayerCard key={creator.id}
+      name={creator.nickname} handle={creator.handle}
+      avatarUrl={creator.profile_image_url ? proxyThumbnailUrl(creator.profile_image_url, 160) : null}
+      tier={deriveTierMeta(creator).tierKey} division={deriveTierMeta(creator).division}
+      eloRaw={creator.elo_score} stats={creatorStats(creator)} rank={index + 1}
+      onClick={() => onSelect(creator.handle || creator.id)}
+    ><div className="mt-2"><Delta value={creator.rank_change} format={n => `${n}위`} /></div></PlayerCard>)}
+  </div>;
 }
 
 export default function CreatorRankingList() {
   const navigate = useNavigate();
-  const { data, loading } = useCreatorRankings();
-  const isPC = useIsPC();
+  const { data, loading, error } = useCreatorRankings();
   // page 는 세션 내에서만 유효한 UI 상태라 로컬 useState 로 충분하다.
   const [page, setPage] = useState(0);
 
@@ -185,6 +140,9 @@ export default function CreatorRankingList() {
     );
   }
 
+  if (error) return <div className="eb-panel p-6 t-body" role="status">제작자 랭킹을 불러오지 못했다. <button className="eb-btn eb-btn-secondary" onClick={() => location.reload()}>다시 불러오기</button></div>;
+  if (!creators.length) return <p className="t-body py-6">아직 등록된 제작자 랭킹이 없다.</p>;
+
   const pageCreators = creators.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   const globalOffset = page * PAGE_SIZE;
   const showPodium = page === 0 && pageCreators.length >= 3;
@@ -197,7 +155,7 @@ export default function CreatorRankingList() {
     <div className="flex flex-col gap-4">
       {/* 페이지네이션 */}
       <div className="flex items-center gap-1">
-        {Array.from({ length: TOTAL_PAGES }, (_, i) => (
+        {Array.from({ length: Math.ceil(creators.length / PAGE_SIZE) }, (_, i) => (
           <button
             key={i}
             type="button"
@@ -210,11 +168,11 @@ export default function CreatorRankingList() {
           </button>
         ))}
         <span className="ml-2 t-small" style={{ color: 'var(--fg-3)' }}>
-          {globalOffset + 1}–{Math.min(globalOffset + PAGE_SIZE, creators.length)}위
+          {globalOffset + 1} - {Math.min(globalOffset + PAGE_SIZE, creators.length)}위
         </span>
       </div>
 
-      {showPodium && <Podium creators={podiumCreators} onSelect={goToProfile} isPC={isPC} />}
+      {showPodium && <Podium creators={podiumCreators} onSelect={goToProfile} />}
 
       <div className="eb-panel overflow-hidden">
         {listCreators.map((creator, i) => (
@@ -222,7 +180,7 @@ export default function CreatorRankingList() {
             key={creator.id}
             creator={creator}
             globalRank={listStartRank + i}
-            onClick={() => goToProfile(creator.handle)}
+            onClick={() => goToProfile(creator.handle || creator.id)}
           />
         ))}
       </div>

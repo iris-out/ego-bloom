@@ -64,6 +64,7 @@ tests/*
 !tests/world.spec.js
 !tests/world-rides.spec.js
 !tests/api/
+!tests/ui/
 # 로컬 도구 상태. 로컬 경로가 들어 있어 커밋하지 않는다.
 .omc/
 .superdesign/

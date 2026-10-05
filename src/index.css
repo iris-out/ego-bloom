@@ -1,8 +1,8 @@
 @import "tailwindcss";
+@import "./design/ink-linen.css";
 
 /* ==========================================================================
-   Binder / Velvet 디자인 시스템
-   원본: scratchpad/design/binder-system.md, spec.md B3
+   Ink & Linen 디자인 시스템
    ========================================================================== */
 
 @font-face {
@@ -21,125 +21,122 @@
 }
 
 /* --------------------------------------------------------------------
-   토큰 — 다크(기본, Velvet) / 라이트
+   토큰 - 02-A light / dark
    -------------------------------------------------------------------- */
 
 :root {
-  color-scheme: dark;
-
-  --bg: #1B1535;
-  --surface: #251E45;
-  --surface-2: #302856;
-  --line: #3F3669;
-  --fg: #F7F3FF;
-  --fg-2: #BDB3DA;
-  --fg-3: #8C82AE;
-
-  --accent: #FFD84D;
-  --accent-fg: #1B1535;
-  --accent-ink: #FFD84D;
-  --accent-edge: #FFD84D;
-  --accent-soft: #3D3550;
-
-  --up: #5BD68A;
-  --down: #FF7A7A;
-  --warn: #FFB347;
-  --on-tier: #1B1535;
-
-  --t-bronze: #C98B5E;
-  --t-silver: #B8C0CC;
-  --t-gold: #E8C04A;
-  --t-platinum: #6FD3C8;
-  --t-diamond: #6AA8FF;
-  --t-master: #C58CFF;
-  --t-grandmaster: #F472B6;
-  --t-champion: #FF6B5B;
-
-  --c-b: #9AA3AE;
-  --c-a: #5DC98B;
-  --c-s: #5AA9F0;
-  --c-r: #A98CF5;
-  --c-sr: #F5A04B;
-  --c-x: #FF5C7A;
-
-  --shadow: 0 3px 0 #0E0A1F;
-  --shadow-overlay: 0 16px 40px rgb(0 0 0 / .5);
-  --scrim: rgb(8 5 20 / .66);
-
-  --radius-s: 6px;
-  --radius-m: 10px;
-  --radius-l: 16px;
+  color-scheme: light;
+  --bg: #f4f5f0;
+  --surface: #fffef8;
+  --surface-2: #e8ece9;
+  --line: #cbd7d3;
+  --fg: #19343d;
+  --fg-2: #49616a;
+  --fg-3: #597179;
+  --accent: #256987;
+  --accent-fg: #ffffff;
+  --accent-ink: #256987;
+  --accent-edge: #256987;
+  --accent-soft: #e2f0f3;
+  --up: #23764c;
+  --down: #b33d49;
+  --warn: #946222;
+  --on-tier: #17252a;
+  --t-bronze: #b8794e;
+  --t-silver: #899aa6;
+  --t-gold: #b58b2e;
+  --t-platinum: #32867a;
+  --t-diamond: #4285b2;
+  --t-master: #926ab6;
+  --t-grandmaster: #ba628c;
+  --t-champion: #c15c48;
+  --c-b: #87929b;
+  --c-a: #4c9672;
+  --c-s: #508db5;
+  --c-r: #9477b0;
+  --c-sr: #ba8543;
+  --c-x: #c46374;
+  --shadow: 0 1px 0 var(--line);
+  --shadow-overlay: 0 16px 40px rgb(25 52 61 / .16);
+  --scrim: rgb(18 37 43 / .46);
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --radius-l: 10px;
   --radius-pill: 999px;
-  --border-w: 2px;
-  --frame-w: 3px;
-  --icon-stroke: 2;
-  --foil: repeating-linear-gradient(135deg, #FF5C7A 0 6px, #FFD84D 6px 12px);
-
+  --border-w: 1px;
+  --frame-w: 1px;
+  --icon-stroke: 1.8;
+  --foil: repeating-linear-gradient(135deg, var(--c-x) 0 6px, var(--t-gold) 6px 12px);
   --font-display: "TheJamsil", "Pretendard Variable", Pretendard, system-ui, sans-serif;
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-
-  --bg-glow-1: rgba(197, 140, 255, .16);
-  --bg-glow-2: rgba(255, 216, 77, .07);
-  --star: #FFFFFF;
-  --star-opacity: .55;
+  --medal-gold: #936914;
+  --medal-gold-bg: #f5e8bd;
+  --medal-gold-shine: #fff9dc;
+  --medal-silver: #526c7b;
+  --medal-silver-bg: #e0e9ed;
+  --medal-silver-shine: #fafcfd;
+  --medal-bronze: #965c3d;
+  --medal-bronze-bg: #f1ddcb;
+  --medal-bronze-shine: #fff3e6;
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  --bg: #F6F2FC;
-  --surface: #FFFFFF;
-  --surface-2: #EEE8F8;
-  --line: #DCD3EE;
-  --fg: #1B1535;
-  --fg-2: #4E4570;
-  --fg-3: #6F6690;
-
-  --accent: #FFD84D;
-  --accent-fg: #1B1535;
-  --accent-ink: #5B3FC4;
-  --accent-edge: #1B1535;
-  --accent-soft: #FFF1BF;
-
-  --up: #17864A;
-  --down: #D0353A;
-  --warn: #B86A00;
-  --on-tier: #1B1535;
-
-  --shadow: 0 3px 0 #D2C7EA;
-  --shadow-overlay: 0 16px 40px rgb(27 21 53 / .18);
-  --scrim: rgb(27 21 53 / .42);
-
-  --bg-glow-1: rgba(91, 63, 196, .10);
-  --bg-glow-2: rgba(255, 216, 77, .18);
-  --star: #5B3FC4;
-  --star-opacity: .18;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17252a;
+  --surface: #203238;
+  --surface-2: #2b4248;
+  --line: #426068;
+  --fg: #e9f5f4;
+  --fg-2: #c2d8d8;
+  --fg-3: #abc8c8;
+  --accent: #8ad4df;
+  --accent-fg: #173138;
+  --accent-ink: #8ad4df;
+  --accent-edge: #8ad4df;
+  --accent-soft: #2b525b;
+  --up: #86d5aa;
+  --down: #ffa2ad;
+  --warn: #e7bc7a;
+  --t-bronze: #d69b76;
+  --t-silver: #b8c9d2;
+  --t-gold: #e8c76e;
+  --t-platinum: #81c7b9;
+  --t-diamond: #8cbbe3;
+  --t-master: #c3a1e3;
+  --t-grandmaster: #e29bc0;
+  --t-champion: #f2947f;
+  --shadow-overlay: 0 16px 40px rgb(0 0 0 / .35);
+  --scrim: rgb(6 18 22 / .68);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    color-scheme: light;
-    --bg: #F6F2FC;
-    --surface: #FFFFFF;
-    --surface-2: #EEE8F8;
-    --line: #DCD3EE;
-    --fg: #1B1535;
-    --fg-2: #4E4570;
-    --fg-3: #6F6690;
-    --accent-ink: #5B3FC4;
-    --accent-edge: #1B1535;
-    --accent-soft: #FFF1BF;
-    --up: #17864A;
-    --down: #D0353A;
-    --warn: #B86A00;
-    --shadow: 0 3px 0 #D2C7EA;
-    --shadow-overlay: 0 16px 40px rgb(27 21 53 / .18);
-    --scrim: rgb(27 21 53 / .42);
-
-    --bg-glow-1: rgba(91, 63, 196, .10);
-    --bg-glow-2: rgba(255, 216, 77, .18);
-    --star: #5B3FC4;
-    --star-opacity: .18;
+  color-scheme: dark;
+  --bg: #17252a;
+  --surface: #203238;
+  --surface-2: #2b4248;
+  --line: #426068;
+  --fg: #e9f5f4;
+  --fg-2: #c2d8d8;
+  --fg-3: #abc8c8;
+  --accent: #8ad4df;
+  --accent-fg: #173138;
+  --accent-ink: #8ad4df;
+  --accent-edge: #8ad4df;
+  --accent-soft: #2b525b;
+  --up: #86d5aa;
+  --down: #ffa2ad;
+  --warn: #e7bc7a;
+  --t-bronze: #d69b76;
+  --t-silver: #b8c9d2;
+  --t-gold: #e8c76e;
+  --t-platinum: #81c7b9;
+  --t-diamond: #8cbbe3;
+  --t-master: #c3a1e3;
+  --t-grandmaster: #e29bc0;
+  --t-champion: #f2947f;
+  --shadow-overlay: 0 16px 40px rgb(0 0 0 / .35);
+  --scrim: rgb(6 18 22 / .68);
   }
 }
 
@@ -233,8 +230,6 @@
 
   body {
     font-family: var(--font-sans);
-    /* 배경은 html 이 칠하고 body 는 투명하게 둔다 — body::before/::after 의 고정
-       별/그라데이션 레이어가 body 자체 배경에 가려지지 않게 하기 위해서다. */
     background: transparent;
     color: var(--fg);
     line-height: 1.4;
@@ -255,56 +250,12 @@
   img { display: block; }
 }
 
-/* --------------------------------------------------------------------
-   배경 — 별 필드 + 그라데이션 글로우
-   JS/스크롤 리스너 없이 body 뒤 고정 레이어 두 장으로만 그린다.
-   before: 좌상단/우상단 라디얼 글로우. after: 반복 별 타일(마스크로 --star 색을 입힘).
-   -------------------------------------------------------------------- */
+/* 글자 크기는 PC와 모바일의 정보 밀도를 함께 맞춘다. */
 
 
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-body::before {
-  background:
-    radial-gradient(720px 480px at 6% -8%, var(--bg-glow-1), transparent 60%),
-    radial-gradient(680px 460px at 98% -6%, var(--bg-glow-2), transparent 60%);
-}
-
-body::after {
-  background-color: var(--star);
-  opacity: var(--star-opacity);
-  -webkit-mask-repeat: repeat;
-  mask-repeat: repeat;
-  -webkit-mask-size: 360px 360px;
-  mask-size: 360px 360px;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Ccircle cx='255.5' cy='311.8' r='0.8' fill='white' fill-opacity='0.83'/%3E%3Ccircle cx='220.1' cy='331.9' r='1.58' fill='white' fill-opacity='0.67'/%3E%3Ccircle cx='130.1' cy='356.5' r='0.65' fill='white' fill-opacity='0.85'/%3E%3Ccircle cx='250.1' cy='107.6' r='1.25' fill='white' fill-opacity='0.68'/%3E%3Ccircle cx='184.3' cy='106.2' r='1.39' fill='white' fill-opacity='0.79'/%3E%3Ccircle cx='155.8' cy='282.9' r='0.95' fill='white' fill-opacity='0.39'/%3E%3Ccircle cx='64.7' cy='100.9' r='1.03' fill='white' fill-opacity='0.75'/%3E%3Ccircle cx='36.2' cy='109.5' r='0.65' fill='white' fill-opacity='0.41'/%3E%3Ccircle cx='124.4' cy='355.6' r='0.72' fill='white' fill-opacity='0.79'/%3E%3Ccircle cx='161.3' cy='252.3' r='1.31' fill='white' fill-opacity='0.59'/%3E%3Ccircle cx='104.0' cy='270.2' r='1.39' fill='white' fill-opacity='0.55'/%3E%3Ccircle cx='101.1' cy='60.2' r='1.29' fill='white' fill-opacity='0.55'/%3E%3Ccircle cx='140.1' cy='19.5' r='1.3' fill='white' fill-opacity='0.93'/%3E%3Ccircle cx='332.8' cy='225.1' r='0.94' fill='white' fill-opacity='0.77'/%3E%3Ccircle cx='214.1' cy='153.7' r='1.57' fill='white' fill-opacity='0.88'/%3E%3Ccircle cx='221.7' cy='298.8' r='1.0' fill='white' fill-opacity='0.63'/%3E%3Ccircle cx='260.4' cy='174.6' r='1.5' fill='white' fill-opacity='0.57'/%3E%3Ccircle cx='21.3' cy='244.1' r='0.95' fill='white' fill-opacity='0.54'/%3E%3Ccircle cx='277.3' cy='118.6' r='0.81' fill='white' fill-opacity='0.33'/%3E%3Ccircle cx='242.0' cy='210.7' r='0.93' fill='white' fill-opacity='0.32'/%3E%3Ccircle cx='15.3' cy='122.3' r='0.99' fill='white' fill-opacity='0.41'/%3E%3Ccircle cx='277.0' cy='286.1' r='1.27' fill='white' fill-opacity='0.35'/%3E%3Ccircle cx='27.5' cy='155.6' r='1.59' fill='white' fill-opacity='0.35'/%3E%3Ccircle cx='239.5' cy='163.1' r='0.6' fill='white' fill-opacity='0.55'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Ccircle cx='255.5' cy='311.8' r='0.8' fill='white' fill-opacity='0.83'/%3E%3Ccircle cx='220.1' cy='331.9' r='1.58' fill='white' fill-opacity='0.67'/%3E%3Ccircle cx='130.1' cy='356.5' r='0.65' fill='white' fill-opacity='0.85'/%3E%3Ccircle cx='250.1' cy='107.6' r='1.25' fill='white' fill-opacity='0.68'/%3E%3Ccircle cx='184.3' cy='106.2' r='1.39' fill='white' fill-opacity='0.79'/%3E%3Ccircle cx='155.8' cy='282.9' r='0.95' fill='white' fill-opacity='0.39'/%3E%3Ccircle cx='64.7' cy='100.9' r='1.03' fill='white' fill-opacity='0.75'/%3E%3Ccircle cx='36.2' cy='109.5' r='0.65' fill='white' fill-opacity='0.41'/%3E%3Ccircle cx='124.4' cy='355.6' r='0.72' fill='white' fill-opacity='0.79'/%3E%3Ccircle cx='161.3' cy='252.3' r='1.31' fill='white' fill-opacity='0.59'/%3E%3Ccircle cx='104.0' cy='270.2' r='1.39' fill='white' fill-opacity='0.55'/%3E%3Ccircle cx='101.1' cy='60.2' r='1.29' fill='white' fill-opacity='0.55'/%3E%3Ccircle cx='140.1' cy='19.5' r='1.3' fill='white' fill-opacity='0.93'/%3E%3Ccircle cx='332.8' cy='225.1' r='0.94' fill='white' fill-opacity='0.77'/%3E%3Ccircle cx='214.1' cy='153.7' r='1.57' fill='white' fill-opacity='0.88'/%3E%3Ccircle cx='221.7' cy='298.8' r='1.0' fill='white' fill-opacity='0.63'/%3E%3Ccircle cx='260.4' cy='174.6' r='1.5' fill='white' fill-opacity='0.57'/%3E%3Ccircle cx='21.3' cy='244.1' r='0.95' fill='white' fill-opacity='0.54'/%3E%3Ccircle cx='277.3' cy='118.6' r='0.81' fill='white' fill-opacity='0.33'/%3E%3Ccircle cx='242.0' cy='210.7' r='0.93' fill='white' fill-opacity='0.32'/%3E%3Ccircle cx='15.3' cy='122.3' r='0.99' fill='white' fill-opacity='0.41'/%3E%3Ccircle cx='277.0' cy='286.1' r='1.27' fill='white' fill-opacity='0.35'/%3E%3Ccircle cx='27.5' cy='155.6' r='1.59' fill='white' fill-opacity='0.35'/%3E%3Ccircle cx='239.5' cy='163.1' r='0.6' fill='white' fill-opacity='0.55'/%3E%3C/svg%3E");
-  animation: eb-star-twinkle 6s ease-in-out infinite alternate;
-}
-
-@keyframes eb-star-twinkle {
-  from { opacity: calc(var(--star-opacity) * 0.75); }
-  to { opacity: var(--star-opacity); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::after { animation: none; }
-}
-
-/* --------------------------------------------------------------------
-   타입 롤
-   -------------------------------------------------------------------- */
-
-.t-display { font-family: var(--font-display); font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.02em; }
-.t-h1 { font-family: var(--font-display); font-size: 30px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em; }
-.t-h2 { font-family: var(--font-display); font-size: 21px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; }
+.t-display { font-family: var(--font-display); font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; }
+.t-h1 { font-family: var(--font-display); font-size: 26px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.t-h2 { font-family: var(--font-display); font-size: 19px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; }
 .t-h3 { font-family: var(--font-display); font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; }
 .t-card-name { font-family: var(--font-display); font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
 .t-figure { font-family: var(--font-display); font-size: 18px; line-height: 22px; font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; }
@@ -314,7 +265,7 @@ body::after {
 .t-ui { font-family: var(--font-sans); font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
 
 @media (max-width: 640px) {
-  .t-display { font-size: 34px; line-height: 42px; }
+  .t-display { font-size: 27px; line-height: 35px; }
   .t-h1 { font-size: 24px; line-height: 32px; }
   .t-h2 { font-size: 19px; line-height: 26px; }
   .t-h3 { font-size: 15px; line-height: 22px; }
@@ -348,7 +299,7 @@ body::after {
     gap: 6px;
     height: 40px;
     padding: 0 18px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-s);
     font-family: var(--font-sans);
     font-size: 14px;
     font-weight: 600;
@@ -368,7 +319,7 @@ body::after {
   .eb-btn-secondary {
     background: var(--surface-2);
     color: var(--fg);
-    border: 2px solid var(--line);
+    border: 1px solid var(--line);
   }
 
   .eb-btn-icon {
@@ -418,7 +369,7 @@ body::after {
     justify-content: center;
     height: 32px;
     padding: 0 14px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-s);
     font-family: var(--font-sans);
     font-size: 14px;
     font-weight: 600;
@@ -435,7 +386,7 @@ body::after {
     width: 100%;
     padding: 0 16px;
     background: var(--surface-2);
-    border: 2px solid var(--line);
+    border: 1px solid var(--line);
     border-radius: var(--radius-pill);
     color: var(--fg);
     font-family: var(--font-sans);

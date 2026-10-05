@@ -15,11 +15,12 @@ export default function CharacterRail({ tag }) {
   return (
     <section id={`rail-${tag.key}`} className="scroll-mt-24">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-3 px-0.5">
-        <h2 className="t-h2 truncate">{tag.label}</h2>
-        <span className="eb-chip shrink-0">{characters.length}장</span>
+        <h2 className="t-h2">{tag.label}</h2>
+        <span className="t-small shrink-0" style={{ color: 'var(--fg-3)' }}>{characters.length}개</span>
+        <span className="t-small" style={{ color: 'var(--fg-3)' }}>장르 내 대화 수순</span>
         {tag.match?.length > 0 && !tag.hideMatch && (
           <div className="flex flex-wrap items-center gap-x-1.5 t-small" style={{ color: 'var(--fg-3)' }}>
-            {tag.match.map((m) => (
+            {tag.match.slice(0, 3).map((m) => (
               <span key={m}>#{m}</span>
             ))}
           </div>

@@ -16,7 +16,7 @@ function readStoredPref() {
 function applyToDocument(resolved) {
   document.documentElement.dataset.theme = resolved;
   const meta = document.querySelector('meta[name="theme-color"]');
-  const bg = resolved === 'light' ? '#F6F2FC' : '#1B1535';
+  const bg = resolved === 'light' ? '#f4f5f0' : '#17252a';
   if (meta) meta.setAttribute('content', bg);
 }
 

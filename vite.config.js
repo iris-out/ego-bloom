@@ -596,8 +596,8 @@ export default defineConfig(({ mode }) => {
           name: 'EgoBloom',
           short_name: 'EgoBloom',
           description: '제타 AI 제작자 통계 대시보드',
-          theme_color: '#1B1535',
-          background_color: '#1B1535',
+          theme_color: '#17252a',
+          background_color: '#17252a',
           display: 'standalone',
           start_url: '/',
           icons: [

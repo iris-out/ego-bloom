@@ -1,135 +1,68 @@
-import { useCallback, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X, Plus, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import PlayerCard from '../ui/PlayerCard';
 import { getFavorites, addFavorite, removeFavorite } from '../../utils/storage';
+import { useCreatorRankings } from '../../hooks/useCreatorRankings';
+import { proxyThumbnailUrl } from '../../utils/imageUtils';
+import { getCreatorTier } from '../../utils/tierCalculator';
 
-/**
- * 즐겨찾기 탭이다. 핸들로 추가하고, 추가된 제작자는 작은 선수 카드 그리드로 보여준다.
- * 카드 자체의 티어/ELO 는 저장하지 않으므로 PlayerCard 는 이름과 핸들만 채운 컴팩트 형태로 그린다.
- * @returns {JSX.Element}
- */
 export default function FavoritesPanel() {
   const navigate = useNavigate();
+  const inputRef = useRef(null);
   const [favorites, setFavorites] = useState(() => getFavorites());
+  const [profiles, setProfiles] = useState({});
   const [input, setInput] = useState('');
-  const [status, setStatus] = useState(null); // null | 'loading' | 'error'
-  const [errorMsg, setErrorMsg] = useState('');
-
-  const refresh = () => setFavorites(getFavorites());
-
-  const handleAdd = useCallback(async () => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const { data } = useCreatorRankings();
+  useEffect(() => {
+    const controller = new AbortController();
+    const ids = favorites.map(c => c.id).filter(Boolean);
+    Promise.all(ids.map(async id => {
+      try {
+        const response = await fetch(`/api/zeta/users/${encodeURIComponent(id)}`, { signal: controller.signal });
+        return [id, response.ok ? await response.json() : null];
+      } catch { return [id, null]; }
+    })).then(entries => { if (!controller.signal.aborted) setProfiles(Object.fromEntries(entries)); });
+    return () => controller.abort();
+  }, [favorites]);
+  async function handleAdd(event) {
+    event.preventDefault();
     const handle = input.trim().replace(/^@/, '');
-    if (!handle) return;
-    if (favorites.some((f) => f.handle === handle)) {
-      setErrorMsg('이미 추가된 핸들입니다');
-      setStatus('error');
-      return;
-    }
-    setStatus('loading');
-    setErrorMsg('');
+    if (!handle || loading) return;
+    if (favorites.some(f => f.handle?.toLowerCase() === handle.toLowerCase())) { setError('이미 저장한 제작자다.'); return; }
+    if (favorites.length >= 20) { setError('최대 20명까지 저장한다. 기존 제작자를 제거한 뒤 추가한다.'); return; }
+    setLoading(true); setError('');
     try {
-      const res = await fetch(`/api/resolve-handle?handle=${encodeURIComponent(handle)}`);
-      if (!res.ok) throw new Error('not_found');
-      const { id } = await res.json();
-      if (!id) throw new Error('not_found');
+      const response = await fetch(`/api/resolve-handle?handle=${encodeURIComponent(handle)}`);
+      if (!response.ok) throw new Error();
+      const { id } = await response.json();
+      if (!id) throw new Error();
       addFavorite(id, handle, handle);
-      setInput('');
-      setStatus(null);
-      refresh();
-    } catch {
-      setErrorMsg('크리에이터를 찾을 수 없습니다');
-      setStatus('error');
-    }
-  }, [input, favorites]);
-
-  const handleRemove = (e, id) => {
-    e.stopPropagation();
-    removeFavorite(id);
-    refresh();
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') handleAdd();
-  };
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => { setInput(e.target.value); setStatus(null); }}
-            onKeyDown={handleKeyDown}
-            placeholder="@handle 로 추가"
-            className="eb-input flex-1 min-w-0"
-          />
-          <button
-            type="button"
-            onClick={handleAdd}
-            disabled={status === 'loading' || !input.trim()}
-            className="eb-btn-icon shrink-0"
-            aria-label="즐겨찾기 추가"
-          >
-            {status === 'loading' ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} strokeWidth={2} />}
-          </button>
-        </div>
-        {status === 'error' && (
-          <p className="t-small px-1" style={{ color: 'var(--down)' }}>{errorMsg}</p>
-        )}
-      </div>
-
-      {favorites.length === 0 ? (
-        <div className="flex items-center gap-5 py-6">
-          <div
-            className="shrink-0"
-            style={{ width: 64, height: 90, border: '2px dashed var(--line)', borderRadius: 'var(--radius-m)' }}
-          />
-          <div className="flex flex-col items-start gap-3">
-            <p className="t-body" style={{ color: 'var(--fg-2)' }}>아직 모은 카드가 없습니다.</p>
-            <button
-              type="button"
-              className="eb-btn eb-btn-primary"
-              onClick={() => navigate('/')}
-            >
-              제작자 검색
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {favorites.map((creator) => {
-            const id = creator.id || creator.handle;
-            return (
-              <div key={id} className="relative">
-                <button
-                  type="button"
-                  onClick={(e) => handleRemove(e, id)}
-                  className="eb-btn-icon absolute -top-2 -right-2 z-10"
-                  style={{ width: 28, height: 28 }}
-                  aria-label="즐겨찾기에서 제거"
-                >
-                  <X size={13} strokeWidth={2} />
-                </button>
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => creator.handle && navigate(`/profile?creator=${encodeURIComponent(creator.handle)}`)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && creator.handle) navigate(`/profile?creator=${encodeURIComponent(creator.handle)}`); }}
-                  className="cursor-pointer"
-                >
-                  <PlayerCard
-                    name={creator.nickname && creator.nickname !== creator.handle ? creator.nickname : `@${creator.handle}`}
-                    handle={creator.handle}
-                    compact
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
+      setFavorites(getFavorites()); setInput('');
+    } catch { setError('제작자를 찾지 못했다. 핸들을 확인하고 다시 시도한다.'); }
+    finally { setLoading(false); }
+  }
+  return <div className="flex flex-col gap-5">
+    <form onSubmit={handleAdd} className="flex gap-2 max-w-lg">
+      <input ref={inputRef} aria-label="저장할 제작자 핸들" value={input} onChange={e => { setInput(e.target.value); setError(''); }} placeholder="@handle로 제작자 추가" className="eb-input flex-1 min-w-0" />
+      <button type="submit" disabled={loading || !input.trim()} className="eb-btn eb-btn-secondary">{loading ? <Loader2 size={15} /> : <Plus size={15} />}추가</button>
+    </form>
+    {error && <p role="alert" className="t-small" style={{ color: 'var(--down)' }}>{error}</p>}
+    {!favorites.length ? <div className="eb-panel p-6"><h2 className="t-h3 mb-2">다음 기록이 궁금한 제작자를 담는다.</h2><p className="t-body mb-4" style={{ color: 'var(--fg-2)' }}>최대 20명을 이 브라우저에 저장한다. 프로필에서 즐겨찾기를 눌러도 추가된다.</p><button className="eb-btn eb-btn-primary" onClick={() => inputRef.current?.focus()}>첫 제작자 추가하기</button></div>
+      : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{favorites.map(creator => {
+        const ranked = data?.rankings?.find(r => r.id === creator.id);
+        const profile = profiles[creator.id];
+        const avatar = ranked?.profile_image_url || profile?.profileImageUrl;
+        const tier = ranked ? getCreatorTier(ranked.elo_score) : null;
+        const name = ranked?.nickname || profile?.nickname || creator.nickname || creator.handle;
+        return <div className="relative" key={creator.id}>
+          <button className="eb-btn-icon absolute -right-2 -top-2 z-10" aria-label={`${name} 즐겨찾기에서 제거`} onClick={() => { removeFavorite(creator.id); setFavorites(getFavorites()); }}><X size={14} /></button>
+          <PlayerCard name={name} handle={profile?.username || creator.handle} avatarUrl={avatar ? proxyThumbnailUrl(avatar, 100) : undefined} tier={tier?.key} division={tier?.subdivision} eloRaw={ranked?.elo_score} compact onClick={() => navigate(`/profile?creator=${encodeURIComponent(creator.handle || creator.id)}`)}>
+            {!ranked && <p className="t-small mt-3" style={{ color: 'var(--fg-3)' }}>프로필에서 최신 지표 보기</p>}
+          </PlayerCard>
+        </div>;
+      })}</div>}
+  </div>;
 }

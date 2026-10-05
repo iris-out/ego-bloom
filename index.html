@@ -12,7 +12,7 @@
           document.documentElement.dataset.theme = resolved;
           var meta = document.createElement('meta');
           meta.name = 'theme-color';
-          meta.content = resolved === 'light' ? '#F6F2FC' : '#1B1535';
+          meta.content = resolved === 'light' ? '#f4f5f0' : '#17252a';
           document.head.appendChild(meta);
         } catch (e) {
           document.documentElement.dataset.theme = 'dark';
