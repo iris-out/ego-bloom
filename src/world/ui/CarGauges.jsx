@@ -1,4 +1,14 @@
-import { MAX_RPM, REDLINE_RPM, tachometer } from '../carGauges.js';
+import { MAX_RPM, REDLINE_RPM, gaugeTicks, needleAngle, tachometer } from '../carGauges.js';
+
+const point = (angle, radius) => {
+  const radians = angle * Math.PI / 180;
+  return { x: 120 + Math.cos(radians) * radius, y: 118 + Math.sin(radians) * radius };
+};
+
+function arc(from, to, radius = 101) {
+  const start = point(from, radius), end = point(to, radius);
+  return `M${start.x},${start.y} A${radius},${radius} 0 ${to - from > 180 ? 1 : 0} 1 ${end.x},${end.y}`;
+}
 
 /** Third-person drive readout. RPM and gear come from physics when available. */
 export default function CarGauges({ status = {} }) {
@@ -7,30 +17,40 @@ export default function CarGauges({ status = {} }) {
   const fallback = tachometer(speed, top);
   const maxRpm = Number.isFinite(status.maxRpm) && status.maxRpm > 0 ? status.maxRpm : MAX_RPM;
   const dialMaxRpm = Number.isFinite(status.dialMaxRpm) && status.dialMaxRpm >= maxRpm ? status.dialMaxRpm : maxRpm;
-  const redlineRpm = Number.isFinite(status.redlineRpm) && status.redlineRpm > 0 ? status.redlineRpm : REDLINE_RPM;
+  const redlineRpm = Math.min(dialMaxRpm, Number.isFinite(status.redlineRpm) && status.redlineRpm > 0 ? status.redlineRpm : REDLINE_RPM);
   const rpm = Number.isFinite(status.rpm) ? Math.max(0, Math.min(maxRpm, status.rpm)) : fallback.rpm;
   const gear = status.gear === 'R' ? 'R' : (Number.isInteger(status.gear) ? status.gear : fallback.gear);
-  const rpmPercent = Math.round((rpm / dialMaxRpm) * 100);
   const electric = status.powertrain === 'electric';
   const power = Math.max(-1, Math.min(1, Number(status.power) || 0));
+  const needle = needleAngle(electric ? (power + 1) / 2 : rpm, electric ? 1 : dialMaxRpm);
+  const tip = point(needle, 96), tail = point(needle, 77);
+  const ticks = gaugeTicks(electric ? 100 : dialMaxRpm, electric ? 5 : Math.round(dialMaxRpm / 1000) + 1);
 
-  return <section className="wui-gauges" aria-label="주행 계기">
-    <div className="wui-drive-heading"><span>DRIVE</span><span>{status.braking ? 'BRAKE' : 'LIVE'}</span></div>
-    <div className="wui-drive-main">
+  return <section className="wui-gauges" aria-label="주행 계기" data-electric={electric} data-braking={!!status.braking}>
+    <svg className="wui-drive-dial" viewBox="0 0 240 230" aria-hidden="true">
+      <path className="wui-dial-track" d={arc(-215, 35)} />
+      {!electric && <path className="wui-dial-redline" d={arc(needleAngle(redlineRpm, dialMaxRpm), 35)} />}
+      {ticks.map((tick, index) => {
+        const start = point(tick.angle, 90), end = point(tick.angle, 99), label = point(tick.angle, 73);
+        return <g key={index} data-redline={!electric && tick.value >= redlineRpm}>
+          <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
+          <text x={label.x} y={label.y + 4} textAnchor="middle">{electric ? ['-100', '-50', '0', '50', '100'][index] : Math.round(tick.value / 1000)}</text>
+        </g>;
+      })}
+      <line className="wui-dial-needle" x1={tail.x} y1={tail.y} x2={tip.x} y2={tip.y} />
+    </svg>
+    <span className="wui-drive-state">{status.braking ? 'BRAKE' : status.drift ? 'DRIFT' : electric ? 'ELECTRIC' : 'RPM ×1000'}</span>
       <div className="wui-drive-speed" role="meter" aria-label="속도" aria-valuemin={0}
         aria-valuemax={Math.max(top, speed)} aria-valuenow={speed}>
-        <b>{speed}</b><span>KM/H</span>
+        <b>{speed}</b><span>km/h</span>
       </div>
       <div className="wui-drive-gear" aria-label={`기어 ${electric ? (gear === 'R' ? 'R' : 'D') : gear}`}><b>{electric ? (gear === 'R' ? 'R' : 'D') : gear}</b><span>{electric ? 'DRIVE' : 'GEAR'}</span></div>
-    </div>
     {electric ? <div className="wui-drive-rpm" role="meter" aria-label="구동 및 회생 제동" aria-valuemin={-100}
       aria-valuemax={100} aria-valuenow={Math.round(power * 100)}>
-      <div><span>{power < 0 ? 'REGEN' : 'POWER'}</span><b>{Math.round(Math.abs(power) * 100)} <small>%</small></b></div>
-      <span className="wui-drive-rpm-track"><i style={{ width: `${Math.round(Math.abs(power) * 100)}%` }} /></span>
+      <span>{power < 0 ? 'REGEN' : 'POWER'}</span><b>{Math.round(Math.abs(power) * 100)}<small>%</small></b>
     </div> : <div className="wui-drive-rpm" role="meter" aria-label="회전수" aria-valuemin={0}
       aria-valuemax={dialMaxRpm} aria-valuenow={rpm}>
-      <div><span>RPM</span><b>{(rpm / 1000).toFixed(1)} <small>×1000</small></b></div>
-      <span className="wui-drive-rpm-track"><i style={{ width: `${rpmPercent}%` }} /><em style={{ left: `${(redlineRpm / dialMaxRpm) * 100}%` }} /></span>
+      <b>{Math.round(rpm).toLocaleString('en-US')}<small>RPM</small></b>
     </div>}
   </section>;
 }

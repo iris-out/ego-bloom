@@ -14,7 +14,7 @@ import Blast, { BlastField } from './models/Blast';
 import Tracers from './models/Tracers';
 import { carStatus, createCarState, stepCar, vehicleBox } from './carPhysics.js';
 import { clearTrafficYield, createTrafficPool, fillTrafficNear, narrowTraffic, updateTrafficYield } from './traffic.js';
-import { aimGroundWeapon, aimKeyboard, createGroundArsenal, GROUND_GUNS, isCombatVehicle, recoilKick, roundsPerMinute, scopePoint, stepGroundWeapons , muzzlePoint } from './groundWeapons.js';
+import { aimGroundWeapon, aimKeyboard, createGroundArsenal, groundReloadStatus, GROUND_GUNS, isCombatVehicle, recoilKick, roundsPerMinute, scopePoint, stepGroundWeapons , muzzlePoint } from './groundWeapons.js';
 import { airTrafficTargets, applyAirHit } from './airTraffic.js';
 import { scoreTimeAttack, tickTimeAttack } from './timeAttackStore.js';
 import { cockpitFov, eyePoint, FAR_COCKPIT, FAR_DEFAULT, FOV_DEFAULT, NEAR_COCKPIT, NEAR_DEFAULT, nextScope, scopeFov, scopeSteps } from './eyePoints.js';
@@ -723,6 +723,7 @@ export default function CarMode({ paused = false, inputBlocked = false, reducedM
       // DOM 조준선이 이 값으로 각도를 픽셀로 바꾼다. 필드 이름을 바꾸면 조준선이 어긋난다.
       if (combat) {
         const hit = solution.current;
+        Object.assign(report, groundReloadStatus(arsenal.current, vehicle));
         report.aim = { yaw: aim.current.yaw, pitch: aim.current.pitch };
         report.range = hit ? Math.round(hit.range) : null;
         report.impact = hit ? hit.hit : null;

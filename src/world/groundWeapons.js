@@ -26,6 +26,13 @@ const finite=(n,f=0)=>Number.isFinite(n)?n:f;
 export const isCombatVehicle=vehicle=>vehicle in GROUND_GUNS;
 // shots 는 누적 발사 수다. 남의 화면이 이 숫자의 증가만 보고 예광을 만든다.
 export function createGroundArsenal(){return{shells:[],blasts:[],cooldown:0,nextId:1,hits:[],airHits:[],shots:0};}
+
+export function groundReloadStatus(arsenal, vehicle) {
+  const spec = GROUND_GUNS[vehicle];
+  if (!spec) return null;
+  const remaining = Math.max(0, Math.min(spec.cooldown, finite(arsenal?.cooldown)));
+  return { reloadRemaining: remaining, reloadProgress: 1 - remaining / spec.cooldown };
+}
 /** 기종별 조준 한계다. 포탑은 360도 돌지만 앙각은 포의 종류를 따른다.
  * 자주포는 곡사포라 전차보다 높이 든다. */
 export const AIM_LIMITS = Object.freeze({

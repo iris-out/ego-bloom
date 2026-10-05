@@ -13,9 +13,11 @@ export function hudPresentation(kind, rideKey, view, status = {}) {
   const combatFlight = flight && isArmed(kind, rideKey);
   return {
     walking, flight, car, firstPerson, combatCar, combatFlight,
+    layout: walking ? 'walk' : flight ? 'flight' : combatCar ? 'combat' : 'drive',
     // 민간 차량도 충돌 내구도가 있으므로 차종과 무관하게 보고된 차체 게이지를 표시한다.
     showHull: (car || combatFlight) && Number.isFinite(status.hull),
-    showCarGauges: car && !firstPerson,
+    showCarGauges: car && !combatCar && !firstPerson,
+    showCombatReadouts: combatCar,
     showFlightReadouts: flight && !firstPerson,
     showCannon: Boolean(mounts?.cannon),
     showMissiles: Boolean(mounts?.missile),

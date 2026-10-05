@@ -9,13 +9,25 @@ test('ordinary car shows its bump durability without combat ammo or range', () =
   assert.equal(display.showHull, true);
   assert.equal(display.showRange, false);
   assert.equal(display.showCannon, false);
+  assert.equal(display.layout, 'drive');
 });
 
 test('armed vehicle shows real hull and range only when reported', () => {
   const withStatus = hudPresentation('car', 'tank', 'third', { hull: 0.4, range: 350 });
   assert.equal(withStatus.showHull, true);
   assert.equal(withStatus.showRange, true);
+  assert.equal(withStatus.layout, 'combat');
+  assert.equal(withStatus.showCarGauges, false);
+  assert.equal(withStatus.showCombatReadouts, true);
   assert.equal(hudPresentation('car', 'tank', 'third', {}).showHull, false);
+});
+
+test('minimal combat instruments remain available in the gunner seat', () => {
+  const display = hudPresentation('car', 'aa', 'first', { hull: 1 });
+  assert.equal(display.showCombatReadouts, true);
+  assert.equal(display.showCarGauges, false);
+  assert.equal(hudPresentation('walk', 'walk', 'first').layout, 'walk');
+  assert.equal(hudPresentation('flight', 'fighter', 'third').layout, 'flight');
 });
 
 test('flight instruments yield to cockpit while weapons remain model specific', () => {
