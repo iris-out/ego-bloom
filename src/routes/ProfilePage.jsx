@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { AlertCircle, Loader2, RefreshCw, Archive, ChevronLeft, Link2, Check, IdCard } from 'lucide-react';
+import { AlertCircle, Loader2, RefreshCw, Archive, ChevronLeft, IdCard } from 'lucide-react';
 import ProfileHeader from '../components/ProfileHeader';
 import SummaryTab from '../components/SummaryTab';
 import ZetaSpotlightCard from '../components/ZetaSpotlightCard';
@@ -82,25 +82,13 @@ const TABS = [
 ];
 
 function ProfilePageHeader({ onBack }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopyLink = useCallback(() => {
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    }).catch(() => {});
-  }, []);
-
   return (
     <header className="flex justify-between items-center px-4 pt-5 pb-2 lg:px-12">
       <button type="button" onClick={onBack} className="eb-btn-icon" aria-label="뒤로가기">
         <ChevronLeft size={20} strokeWidth={2} />
       </button>
-      <span className="t-h3 hidden sm:inline">EGO-BLOOM</span>
+      <span className="t-h3">EGO-BLOOM</span>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={handleCopyLink} className="eb-btn-icon" aria-label="링크 복사">
-          {copied ? <Check size={16} strokeWidth={2} /> : <Link2 size={16} strokeWidth={2} />}
-        </button>
         <button
           type="button"
           onClick={() => { window.location.hash = 'recap'; }}
@@ -114,7 +102,7 @@ function ProfilePageHeader({ onBack }) {
           onClick={() => { window.location.hash = 'recap'; }}
           className="hidden sm:inline-flex eb-btn eb-btn-secondary"
         >
-          CARD
+          리캡 카드
         </button>
       </div>
     </header>
@@ -368,12 +356,12 @@ export default function ProfilePage() {
     <div className="min-h-[100dvh]">
       <ProfilePageHeader onBack={onBack} />
 
-      <main className="max-w-[1200px] mx-auto px-4 pb-20 lg:px-8">
+      <main className="creator-page">
         {cacheInfo && cacheRemaining !== null && (
           <div className="eb-panel flex items-center justify-between px-4 py-2.5 mt-4 t-small" style={{ color: 'var(--fg-2)' }}>
             <span className="flex items-center gap-1.5">
               <Archive size={13} strokeWidth={2} style={{ color: 'var(--fg-3)' }} />
-              <span>캐시 데이터 —</span>
+              <span>저장 기록,</span>
               <span style={{ fontWeight: 700, color: cacheRemaining <= 5 ? 'var(--warn)' : 'var(--fg-2)' }}>
                 {cacheRemaining}분 후 만료
               </span>
@@ -386,8 +374,7 @@ export default function ProfilePage() {
 
         <BirthdayBanner characters={characters} creatorName={data.profile?.nickname} />
 
-        <div className="mt-6">
-          <ProfileHeader
+        <ProfileHeader
             key={data.profile.id}
             profile={data.profile}
             stats={data.stats}
@@ -395,14 +382,9 @@ export default function ProfilePage() {
             growthHistory={history}
             editing={editingTitle}
             setEditing={setEditingTitle}
-          />
-        </div>
-
-        <div className="mt-8">
-          <Segmented options={TABS} value={tab} onChange={setTab} aria-label="프로필 탭" />
-        </div>
-
-        <div className="mt-4">
+            navigation={<Segmented options={TABS} value={tab} onChange={setTab} aria-label="프로필 탭" />}
+            onShowCharacters={() => setTab('characters')}
+          >
           <Suspense fallback={<div className="flex justify-center py-10"><Loader2 size={24} className="animate-spin" style={{ color: 'var(--fg-3)' }} /></div>}>
             {tab === 'characters' && (
               <div>
@@ -421,7 +403,7 @@ export default function ProfilePage() {
               <AchievementsTab stats={data.stats} characters={characters} />
             )}
           </Suspense>
-        </div>
+        </ProfileHeader>
       </main>
 
       <ChangelogModal isOpen={showChangelog} onClose={() => setShowChangelog(false)} />

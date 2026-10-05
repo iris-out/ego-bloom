@@ -1,25 +1,9 @@
-/* TierMark 반짝임(twinkle) 애니메이션이다. 불투명도와 scale 만 건드린다. */
-@keyframes tm-twinkle {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.6);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.tm-sparkle-twinkle {
-  transform-origin: center;
-  transform-box: fill-box;
-  animation: tm-twinkle 2.4s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tm-sparkle-twinkle {
-    animation: none;
-    opacity: 0.85;
-  }
-}
+.tier-mark { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+.tier-mark-svg { flex-shrink: 0; }
+.tier-gem-light { fill: color-mix(in srgb, var(--gem-ink) 42%, white); }
+.tier-gem-shade { fill: color-mix(in srgb, var(--gem-ink) 48%, var(--bg)); }
+.tier-gem-cut { fill: none; stroke: var(--surface); stroke-width: 1.5; opacity: .5; }
+.tier-gem-unranked { fill: none; stroke: var(--line); stroke-width: 3; }
+.tier-mark-pips { display: flex; align-items: center; gap: 3px; }
+.tier-mark-pips span { width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+.tier-mark-pips span[data-filled=true] { background: var(--gem-ink); }
