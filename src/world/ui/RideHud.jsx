@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Bomb, Crosshair, Eye, Navigation, Repeat, RotateCcw, Rocket } from 'lucide-react';
 import { PLANE_META, VEHICLE_META } from '../identity.js';
 import { hasOverdrive } from '../flightPhysics.js';
@@ -14,79 +14,50 @@ import SupplyNotice from './SupplyNotice.jsx';
 import BoostOverlay from './BoostOverlay.jsx';
 import Reticle from './Reticle.jsx';
 import WalkHud from './WalkHud.jsx';
+import FlightInstruments from './FlightInstruments.jsx';
+import HudCompass from './HudCompass.jsx';
 import './hybrid-hud.css';
 
-/** The hybrid shell keeps the header, status, and controls in stable positions.
- * Each mode contributes only its real instruments. The projected reticle and
- * touch firing/throttle controls keep their existing data and callbacks. */
-
-function ThrottleDial({ value }) {
-  const percent = Math.max(0, Math.min(1, value));
-  const circumference = 2 * Math.PI * 44;
-  return <svg viewBox="0 0 100 100" width="46" height="46" aria-label={`스로틀 ${Math.round(percent * 100)}퍼센트`}>
-    <circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" strokeWidth="6" />
-    <circle cx="50" cy="50" r="44" fill="none" stroke="var(--accent)" strokeWidth="6" strokeLinecap="round"
-      strokeDasharray={circumference} strokeDashoffset={circumference * (1 - percent * 0.75)}
-      transform="rotate(-215 50 50)" />
-    <text x="50" y="47" textAnchor="middle" fill="var(--fg)" fontSize="28" fontFamily="inherit">{Math.round(percent * 100)}</text>
-    <text x="50" y="68" textAnchor="middle" fill="var(--fg-3)" fontSize="13" fontFamily="inherit">THR</text>
-  </svg>;
-}
-
-/** 세로 스로틀 레버다. 위가 100%, 아래가 0% 이고 트랙을 끌거나 방향키로 움직인다.
- * 조종석 레버와 방향이 같아야 스로틀을 올린다는 말이 화면과 맞는다.
- */
 function ThrottleLever({ value, onChange }) {
-  const track = useRef(null);
+  const input = useRef(null);
+  const dragging = useRef(false);
   const percent = Math.max(0, Math.min(100, Math.round(value)));
-  const set = useCallback((clientY) => {
-    const rect = track.current?.getBoundingClientRect();
-    if (!rect || !rect.height) return;
-    onChange?.(Math.round(Math.max(0, Math.min(1, (rect.bottom - clientY) / rect.height)) * 100));
-  }, [onChange]);
-  const drag = (event) => {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    set(event.clientY);
-  };
-  const move = (event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) set(event.clientY); };
+  // 물리 보고 사이에도 드래그한 손잡이는 포인터를 따라가야 한다.
+  useEffect(() => {
+    if (input.current && !dragging.current) input.current.value = String(percent);
+  }, [percent]);
   const key = (event) => {
     const step = event.shiftKey ? 25 : 5;
-    const delta = Number(event.key === 'ArrowUp' || event.key === 'PageUp') - Number(event.key === 'ArrowDown' || event.key === 'PageDown');
-    if (delta) { event.preventDefault(); onChange?.(Math.max(0, Math.min(100, percent + delta * step))); return; }
-    if (event.key === 'Home') { event.preventDefault(); onChange?.(100); }
-    if (event.key === 'End') { event.preventDefault(); onChange?.(0); }
+    const delta = Number(['ArrowUp', 'ArrowRight', 'PageUp'].includes(event.key)) - Number(['ArrowDown', 'ArrowLeft', 'PageDown'].includes(event.key));
+    const next = delta ? Math.max(0, Math.min(100, Number(event.currentTarget.value) + delta * step))
+      : event.key === 'Home' ? 100 : event.key === 'End' ? 0 : null;
+    if (next === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.value = String(next);
+    onChange?.(next);
   };
-  return <div className="wui-lever">
-    <span className="wui-lever-value">{percent}%</span>
-    <div ref={track} className="wui-lever-track" role="slider" tabIndex={0}
-      aria-label="비행기 스로틀, 올리기 + 또는 위 방향키, 내리기 - 또는 아래 방향키" aria-orientation="vertical"
+  return <label className="wui-throttle">
+    <span>THR <b>{percent}<small>%</small></b></span>
+    <input ref={input} type="range" min="0" max="100" defaultValue={percent}
+      aria-label="비행기 스로틀, 올리기 + 또는 위 방향키, 내리기 - 또는 아래 방향키"
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}
-      onPointerDown={drag} onPointerMove={move} onKeyDown={key}>
-      <span className="wui-lever-fill" style={{ height: `${percent}%` }} />
-      <span className="wui-lever-notches" aria-hidden="true" />
-      <span className="wui-lever-knob" style={{ bottom: `${percent}%` }} />
-    </div>
-    {/* 어느 키로 움직이는지 레버 옆에서 바로 읽히게 한다. 방향키도 같은 스로틀을 움직인다. */}
-    <span className="wui-lever-keys" aria-hidden="true"><kbd>+</kbd><kbd>-</kbd></span>
-    <span className="wui-lever-keys" aria-hidden="true"><kbd>방향키 ↑</kbd><kbd>↓</kbd></span>
-    <span>THR</span>
-  </div>;
+      onChange={event => onChange?.(Number(event.target.value))} onKeyDown={key}
+      onPointerDown={() => { dragging.current = true; }} onPointerUp={() => { dragging.current = false; }}
+      onPointerCancel={() => { dragging.current = false; }} onBlur={() => { dragging.current = false; }} />
+    <span className="wui-throttle-keys" aria-hidden="true">+ / -</span>
+  </label>;
 }
 
-/** 차체 게이지다. 무장 탈것만 받는다. 절반 아래는 경고색, 4분의 1 아래는 피격색이다. */
-function HullBar({ value }) {
+function HullBar({ value, civilian }) {
   const percent = Math.max(0, Math.min(100, Math.round(value * 100)));
   const level = percent <= 25 ? 'critical' : percent <= 50 ? 'warn' : 'ok';
   return <div className="wui-hull" data-level={level}
     role="meter" aria-label="차체 내구도" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-    <span className="wui-hull-label">차체 내구도</span>
+    <span className="wui-hull-label">{civilian ? '충돌 내구도' : 'HULL'}</span>
     <span className="wui-hull-value"><b>{percent}</b><small>%</small></span>
     <span className="wui-hull-track"><i style={{ width: `${percent}%` }} /></span>
   </div>;
-}
-
-function Readout({ label, compactLabel = label, value }) {
-  return <div className="wui-readout"><b>{value}</b><span className="wui-readout-label-full">{label}</span><span className="wui-readout-label-compact">{compactLabel}</span></div>;
 }
 
 /** 누르는 동안 참인 버튼이다. 키보드가 없는 기기에서 유일한 발사 수단이다. */
@@ -95,7 +66,9 @@ function HoldButton({ icon, name, hotkey, ammo, onHold, disabled }) {
   return <button type="button" className="wui-arm" disabled={disabled}
     aria-label={`${name}${hotkey ? `, 단축키 ${hotkey}` : ''}${Number.isFinite(ammo) ? `, 잔탄 ${ammo}` : ''}`}
     onPointerDown={hold(true)} onPointerUp={hold(false)} onPointerLeave={hold(false)}
-    onPointerCancel={hold(false)} onContextMenu={(event) => event.preventDefault()}>
+    onPointerCancel={hold(false)} onBlur={hold(false)} onContextMenu={(event) => event.preventDefault()}
+    onKeyDown={event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); if (!event.repeat) onHold?.(true); } }}
+    onKeyUp={event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); onHold?.(false); } }}>
     {icon}<span>{name}</span>{Number.isFinite(ammo) && <b>{ammo}</b>}{hotkey && <kbd>{hotkey}</kbd>}
   </button>;
 }
@@ -104,23 +77,6 @@ function rideLabel(kind, rideKey) {
   if (kind === 'walk') return '도보';
   const meta = kind === 'flight' ? PLANE_META[rideKey] : VEHICLE_META[rideKey];
   return meta?.ko || rideKey;
-}
-
-/** 연료 칸 이름이다. 부스트 단계를 여기서 알린다. 강화 단계는 고르기만 해도 알려야
- * Shift 를 누르기 전에 연료 2.5배를 각오할 수 있다. */
-function fuelLabel(status) {
-  if (!status.overdrive) return status.boost ? 'FUEL % BOOST' : 'FUEL %';
-  return status.boost ? 'FUEL % OVERDRIVE' : 'FUEL % OD READY';
-}
-
-function FlightReadouts({ status, throttle }) {
-  return <div className="wui-hud-centre wui-flight-panel" aria-label="비행 계기">
-    <Readout label="속도 KM/H" compactLabel="SPD" value={Math.round(status.speed || 0)} />
-    <Readout label="고도 M" compactLabel="ALT" value={Math.round(status.altitude || 0)} />
-    <Readout label="방위 HDG" compactLabel="HDG" value={String(Math.round(status.heading || 0)).padStart(3, '0')} />
-    <span className="wui-flight-throttle"><ThrottleDial value={throttle / 100} /></span>
-    {Number.isFinite(status.fuel) && <Readout label={fuelLabel(status)} compactLabel="FUEL %" value={Math.round(status.fuel * 100)} />}
-  </div>;
 }
 
 export default function RideHud({
@@ -141,15 +97,14 @@ export default function RideHud({
   const range = showRange ? Math.round(status.range) : null;
   const preferences = normalizeHudPreferences({ hudScale, highContrast, reducedMotion });
 
-  return <div className="wui-hybrid" data-kind={kind} data-view={view}
+  const unavailable = status.phase === 'crashed' || status.phase === 'sinking';
+
+  return <div className="wui-hybrid" data-kind={kind} data-view={view} data-layout={presentation.layout}
     data-hud-contrast={preferences.highContrast ? 'high' : 'normal'}
     data-hud-motion={preferences.reducedMotion ? 'reduce' : 'normal'}
     style={{ '--wui-hud-scale': preferences.hudScale }}>
     <div className="wui-hud-top">
       <div className="wui-hud-identity">
-        <span className="wui-hud-brand">CREATOR <b>CITY</b></span>
-        <span className="wui-hud-ride" aria-label={`탑승 중 ${rideLabel(kind, rideKey)}`}>{rideLabel(kind, rideKey)}</span>
-        {pilotName && <span className="wui-hud-pilot">{pilotName}</span>}
         {Number.isFinite(peers) && <span className="wui-hud-peers" aria-label={`같은 도시에 ${peers}명`}>접속 {peers}</span>}
       </div>
       <span className="wui-tabs-spacer" />
@@ -158,8 +113,10 @@ export default function RideHud({
         <Repeat size={14} aria-hidden="true" />기종 바꾸기
       </button>}
       {kind === 'flight' && <button type="button" className="wui-tab" aria-pressed={!!autopilot}
+        aria-label={`자동 비행 ${autopilot ? '끄기' : '켜기'}, 단축키 P`}
         onClick={() => onAutopilot?.(!autopilot)}><Navigation size={14} aria-hidden="true" />자동 비행<kbd>P</kbd></button>}
       {kind !== 'walk' && <button type="button" className="wui-tab" aria-pressed={view === 'first'}
+        aria-label={`${view === 'first' ? '3인칭' : '1인칭'} 시점, 단축키 C`}
         onClick={() => onView?.(view === 'first' ? 'third' : 'first')}>
         <Eye size={14} aria-hidden="true" />{view === 'first' ? '3인칭' : '1인칭'}<kbd>C</kbd>
       </button>}
@@ -185,15 +142,26 @@ export default function RideHud({
 
     {fps && <WalkHud status={status} onFire={onFire} onAim={onAim} onWeapon={onWeapon} onReload={onReload} />}
 
-    {presentation.showHull && <div className="wui-hud-hull"><HullBar value={status.hull} /></div>}
+    {!fps && <section className="wui-vehicle-status" aria-label="탑승 상태">
+      <div className="wui-status-identity"><span className="wui-hud-ride" aria-label={`탑승 중 ${rideLabel(kind, rideKey)}`}>{rideLabel(kind, rideKey)}</span>
+        {pilotName && <span className="wui-hud-pilot">{pilotName}</span>}</div>
+      <div className="wui-status-readings">
+        {combat && <div className="wui-combat-speed" role="meter" aria-label="속도" aria-valuemin={0}
+          aria-valuemax={Math.max(200, status.speed || 0)} aria-valuenow={status.speed || 0}>
+          <b>{Math.round(status.speed || 0)}</b><small>km/h</small>
+        </div>}
+        {presentation.showHull && <div className="wui-hud-hull"><HullBar value={status.hull} civilian={presentation.layout === 'drive'} /></div>}
+      </div>
+    </section>}
     {range !== null && <span className="wui-sr">{`탄착 거리 ${range}미터`}</span>}
-    {presentation.showFlightReadouts && <FlightReadouts status={status} throttle={throttle} />}
+    {presentation.showFlightReadouts && <FlightInstruments status={status} />}
+    {combat && <HudCompass heading={status.heading} />}
     {dials && <CarGauges status={status} />}
-    {minimap && <div className={fps ? 'wui-hud-map wui-hud-map-walk' : 'wui-hud-map'}>{minimap}</div>}
+    {minimap && (fps ? <details className="wui-hud-map wui-hud-map-walk"><summary>지도</summary>{minimap}</details>
+      : <div className="wui-hud-map">{minimap}</div>)}
 
-    {kind === 'flight' && <ThrottleLever value={throttle} onChange={onThrottle} />}
-
-    {!fps && <div className={kind === 'flight' ? 'wui-hud-arms wui-hud-arms-lever' : 'wui-hud-arms'}>
+    {!fps && <div className="wui-hud-arms">
+      {kind === 'flight' && <ThrottleLever value={throttle} onChange={onThrottle} />}
       {kind === 'car' && <Headlights beam={status.beam} />}
       {staged && <BoostStages plane={rideKey} boost={!!status.boost} overdrive={!!status.overdrive} />}
       {armed && <>
@@ -207,8 +175,18 @@ export default function RideHud({
       {bombing && <HoldButton icon={<Bomb size={14} />} name={status.bayOpen ? '투하 중' : '폭탄'} hotkey="SPACE"
         ammo={status.bombAmmo ?? 0} disabled={!status.bombAmmo}
         onHold={(active) => onFire?.('bomb', active)} />}
-      {combat && <HoldButton icon={<Crosshair size={14} />} name="발사" hotkey="SPACE"
-        onHold={(active) => onFire?.(active)} />}
+      {combat && <>
+        <div className="wui-combat-readout" data-loading={status.reloadRemaining > 0}>
+          <span>{range === null ? '거리 확인 중' : `${range} m`}</span>
+          <b>{unavailable ? '사용 불가' : !Number.isFinite(status.reloadRemaining) ? '무장 확인 중' : status.reloadRemaining > 0 ? `장전 ${status.reloadRemaining.toFixed(1)} s` : '발사 준비'}</b>
+          {Number.isFinite(status.reloadProgress) && <span className="wui-reload-track" role="meter" aria-label="주포 장전"
+            aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(status.reloadProgress * 100)}>
+            <i style={{ transform: `scaleX(${status.reloadProgress})` }} />
+          </span>}
+        </div>
+        <HoldButton icon={<Crosshair size={14} />} name="발사" hotkey="SPACE" disabled={unavailable}
+          onHold={(active) => onFire?.(active)} />
+      </>}
       {kind === 'car' && !combat && <HoldButton name={rideKey === 'drift' ? '드리프트' : '브레이크'} hotkey="SPACE"
         onHold={(active) => onBrake?.(active)} />}
     </div>}
