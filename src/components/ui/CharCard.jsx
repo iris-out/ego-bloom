@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { getCharTierMeta } from '../../design/tiers';
 import RarityTab from './RarityTab';
 import Num from './Num';
+import RankMark from './RankMark';
 
 /* rail/grid 는 너비만 고정한다. 이미지 영역은 aspect-ratio 로, 이름판은 내용
    높이로 늘어나므로 카드 전체 높이는 auto 다(3줄 이름판 클리핑 방지).
    hero 는 전체 높이가 392(모바일 280)로 고정이라 이미지 영역이 aspect-ratio 대신
    남은 공간을 flex-1 로 채운다(이름판 높이가 먼저 결정되고 이미지가 나머지를 채움). */
 const SIZE_CLASS = {
-  rail: 'w-32 sm:w-[152px]',
+  rail: 'w-[116px] sm:w-[136px]',
   grid: 'w-full',
   hero: 'w-[200px] h-[280px] sm:w-[280px] sm:h-[392px]',
   'hero-sm': 'w-[168px] h-[235px] sm:w-[212px] sm:h-[297px]',
@@ -18,7 +19,7 @@ const SIZE_CLASS = {
 // hero 의 기준 비율(280x392) — width prop 으로 커스텀 폭을 줄 때 높이를 여기서 유도한다.
 const HERO_RATIO = 392 / 280;
 
-const MEDAL_VAR = { 1: '--t-gold', 2: '--t-silver', 3: '--t-bronze' };
+
 
 /**
  * 트레이딩 카드 형태의 캐릭터 카드다. 프레임 색은 희귀도색, X 등급은 --foil 줄무늬를 쓴다.
@@ -73,7 +74,6 @@ export default function CharCard({
   const isStatic = as === 'div' || interactive === false;
   const Tag = isStatic ? 'div' : href ? 'a' : 'button';
   const frameBg = meta?.key === 'x' ? 'var(--foil)' : meta ? `var(${meta.cssVar})` : 'var(--line)';
-  const medalVar = rank ? MEDAL_VAR[rank] : null;
   const [imageFailed, setImageFailed] = useState(false);
   const showPlaceholder = !imageUrl || imageFailed;
   const initial = name ? [...name][0] : '';
@@ -99,7 +99,7 @@ export default function CharCard({
           style={{ background: 'var(--surface)', borderRadius: 'calc(var(--radius-m) - var(--frame-w))' }}
         >
           <div
-            className={`relative shrink-0 w-full ${isMini ? 'h-full' : isHero ? 'flex-1 min-h-0' : 'aspect-[3/4]'}`}
+            className={`char-card-image relative shrink-0 w-full ${isMini ? 'h-full' : isHero ? 'flex-1 min-h-0' : 'aspect-[3/4]'}`}
           >
             {!showPlaceholder ? (
               <img
@@ -108,7 +108,7 @@ export default function CharCard({
                 loading={priority ? 'eager' : 'lazy'}
                 fetchPriority={priority ? 'high' : undefined}
                 onError={() => setImageFailed(true)}
-                className="w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover"
               />
             ) : (
               <div
@@ -130,22 +130,7 @@ export default function CharCard({
               <RarityTab tier={rarity} className="absolute left-0 top-0" style={{ borderRadius: '0 0 var(--radius-s) 0' }} />
             )}
 
-            {!isMini && rank != null && (
-              <div
-                className="absolute top-1.5 right-1.5 flex items-center justify-center t-h3 shrink-0"
-                style={{
-                  width: medalVar ? 40 : 28,
-                  height: medalVar ? 40 : 28,
-                  borderRadius: '50%',
-                  background: medalVar ? `var(${medalVar})` : 'var(--bg)',
-                  border: medalVar ? 'none' : `2px solid ${frameBg}`,
-                  color: medalVar ? 'var(--on-tier)' : 'var(--fg)',
-                  fontSize: medalVar ? 16 : 14,
-                }}
-              >
-                {rank}
-              </div>
-            )}
+            {!isMini && rank != null && <RankMark rank={rank} className="absolute top-1.5 right-1.5" />}
           </div>
 
           {!isMini && !hideInfo && (

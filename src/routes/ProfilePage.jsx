@@ -138,6 +138,16 @@ export default function ProfilePage() {
 
   const { data: rankingLatest } = useRankingData();
 
+  useEffect(() => {
+    if (!data?.profile?.id) return;
+    const controller = new AbortController();
+    fetch(`/api/get-creator-history?id=${encodeURIComponent(data.profile.id)}`, { signal: controller.signal })
+      .then(response => { if (!response.ok) throw new Error('history unavailable'); return response.json(); })
+      .then(result => { if (!controller.signal.aborted) setHistory(result); })
+      .catch(() => { if (!controller.signal.aborted) setHistory({ error: true }); });
+    return () => controller.abort();
+  }, [data?.profile?.id, data?.stats]);
+
   // ranking_latest.json → 캐릭터 id 로 찾는 전역 랭킹 맵. useRankingData 가 파일을 한 번만 받아오고,
   // 여기서는 매번 파생만 한다.
   const rankingMap = useMemo(() => {
@@ -300,12 +310,6 @@ export default function ProfilePage() {
       }).catch(err => console.error('[Ranking Update Error]:', err));
       // --- 백그라운드 랭킹 데이터 수집 끝 ---
 
-      // --- 1일 전 대비 성장 baseline 조회 (백그라운드) ---
-      fetch(`/api/get-creator-history?id=${id}`)
-        .then(res => res.ok ? res.json() : null)
-        .then(h => { if (h && h.found) setHistory(h); })
-        .catch(err => console.error('[Creator History Error]:', err));
-
       // 전역 랭킹 필드(trendingRank 등)는 저장하지 않는다. 렌더 시 rankingMap 에서 파생한다.
       const rawCharacters = allPlots.map(p => ({
         ...p,
@@ -384,6 +388,7 @@ export default function ProfilePage() {
 
         <div className="mt-6">
           <ProfileHeader
+            key={data.profile.id}
             profile={data.profile}
             stats={data.stats}
             characters={characters}

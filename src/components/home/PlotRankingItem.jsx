@@ -4,6 +4,7 @@ import { getCharacterTier } from '../../utils/tierCalculator';
 import CharCard from '../ui/CharCard';
 import Num from '../ui/Num';
 import Delta from '../ui/Delta';
+import RankMark from '../ui/RankMark';
 
 function plotZetaUrl(id) {
   return id ? `https://zeta-ai.io/ko/plots/${id}/profile` : null;
@@ -76,7 +77,7 @@ export function PlotRow({ plot, rank }) {
         className="shrink-0 text-right tabular-nums"
         style={{ width: 36, fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--fg-2)' }}
       >
-        {rank}
+        <RankMark rank={rank} />
       </span>
 
       <CharCard
@@ -87,7 +88,7 @@ export function PlotRow({ plot, rank }) {
         interactive={false}
       />
 
-      <div className="min-w-0 flex-1" style={{ minWidth: '50%' }}>
+      <div className="min-w-0 flex-1" >
         <p className="t-h3 truncate">{name}</p>
         <div className="flex items-center gap-1.5 min-w-0">
           {creatorHandle && <p className="t-small truncate" style={{ color: 'var(--fg-2)' }}>@{creatorHandle}</p>}
@@ -96,7 +97,7 @@ export function PlotRow({ plot, rank }) {
       </div>
 
       {tags.length > 0 && (
-        <div className="hidden sm:flex shrink-0 items-center gap-1.5">
+        <div className="hidden xl:flex shrink-0 items-center gap-1.5">
           {tags.map((t) => (
             <span key={t} className="eb-chip">{t}</span>
           ))}

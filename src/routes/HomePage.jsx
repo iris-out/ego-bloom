@@ -186,7 +186,7 @@ export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const { canInstall: canInstallApp, installed: isInstalled } = usePwaInstall();
-  const { data: rankingData } = useRankingData();
+  const { data: rankingData, error: rankingError } = useRankingData();
   const banners = useBanners();
 
   const handleInstallApp = async () => {
@@ -218,10 +218,10 @@ export default function HomePage() {
 
       {/* ===== 헤더: 56 고정, sticky, 하단 1px 라인 ===== */}
       <header
-        className="sticky z-30"
+        className="home-header sticky z-30"
         style={{ top: 'var(--pwa-banner-h, 0px)', height: 56, background: 'var(--bg)', borderBottom: '1px solid var(--line)' }}
       >
-        <div className="max-w-7xl mx-auto h-full px-4 flex items-center gap-5">
+        <div className="max-w-[1200px] mx-auto h-full px-4 flex items-center gap-5">
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -265,7 +265,7 @@ export default function HomePage() {
             </div>
 
             {/* 서버 상태 - 점 + 라벨, 데스크톱만 텍스트 노출 */}
-            <span className="hidden sm:flex items-center gap-1.5 t-small" style={{ color: 'var(--fg-2)' }} aria-label={SERVER_LABEL[serverStatus]}>
+            <span className="hidden xl:flex items-center gap-1.5 t-small" style={{ color: 'var(--fg-2)' }} aria-label={SERVER_LABEL[serverStatus]}>
               <span className="rounded-full shrink-0" style={{ width: 8, height: 8, background: SERVER_DOT[serverStatus] }} />
               {SERVER_LABEL[serverStatus]}
             </span>
@@ -273,7 +273,7 @@ export default function HomePage() {
             <ThemeToggle className="hidden sm:inline-flex" />
 
             {/* 모바일: 검색 아이콘 */}
-            <button type="button" className="eb-btn-icon sm:hidden" onClick={() => setMobileSearchOpen(true)} aria-label="검색">
+            <button type="button" className="eb-btn-icon xl:hidden" onClick={() => setMobileSearchOpen(true)} aria-label="검색">
               <Search size={17} strokeWidth={2} />
             </button>
 
@@ -286,8 +286,9 @@ export default function HomePage() {
       </header>
 
       {/* ===== 콘텐츠 ===== */}
-      <div className="flex-1 flex flex-col max-w-7xl w-full mx-auto px-4 py-5 pb-28 sm:pb-10">
-        {activeTab === 0 && <MainHall rankingData={rankingData} focusTag={focusTag} />}
+      <div className="flex-1 flex flex-col max-w-[1200px] w-full mx-auto px-4 py-5 pb-28 sm:pb-10">
+        {activeTab !== 0 && <div className="page-intro"><h1>{TABS[activeTab].label}</h1><p>{['', '지금 주목받는 캐릭터와 순위 변화를 살펴본다.', '제작자의 공개 지표와 ELO를 함께 읽는다.', '어떤 이야기가 사랑받고 있는지 살펴본다.', '관심 있는 제작자의 다음 기록을 이어서 본다.'][activeTab]}</p></div>}
+        {activeTab === 0 && <MainHall rankingData={rankingData} focusTag={focusTag} error={rankingError} onShowRankings={() => setActiveTab(2)} onSearch={() => setMobileSearchOpen(true)} />}
         {activeTab === 1 && <PlotRankingList rankingData={rankingData} />}
         {activeTab === 2 && <CreatorRankingList />}
         {activeTab === 3 && (
@@ -305,7 +306,7 @@ export default function HomePage() {
       <nav
         className="sm:hidden fixed inset-x-0 bottom-0 z-40 flex items-stretch"
         style={{
-          height: 64,
+          height: 'calc(64px + env(safe-area-inset-bottom, 0px))',
           paddingBottom: 'env(safe-area-inset-bottom, 0px)',
           background: 'var(--surface)',
           borderTop: '1px solid var(--line)',
@@ -319,7 +320,7 @@ export default function HomePage() {
               key={short}
               type="button"
               onClick={() => tab.href ? navigate(tab.href) : setActiveTab(i)}
-              aria-current={active}
+              aria-current={active ? 'page' : undefined}
               className="flex-1 flex flex-col items-center justify-center gap-1"
             >
               <span

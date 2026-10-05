@@ -1,341 +1,98 @@
 import { useState, useCallback, useMemo, useEffect, Suspense } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  getCreatorTier, calculateCreatorScore, toKST, formatEloScore,
-} from '../utils/tierCalculator';
+import { getCreatorTier, calculateCreatorScore, toKST, formatEloScore, formatNumber } from '../utils/tierCalculator';
 import { getCreatorTierMeta } from '../design/tiers';
+import { tierTarget } from '../utils/creatorGrowth';
 import PlayerCard from './ui/PlayerCard';
 import CharCard from './ui/CharCard';
-import Num from './ui/Num';
-import Delta from './ui/Delta';
-import { Pin, Check, Pencil } from 'lucide-react';
+import RankMark from './ui/RankMark';
+import CreatorGrowth from './CreatorGrowth';
+import { Pin, Check, Pencil, Star } from 'lucide-react';
 import { computeEarnedTitles, BADGE_COLOR_MAP, FIXED_BADGE_IDS } from '../data/badges';
 import Modal from './ui/Modal';
 import { proxyThumbnailUrl } from '../utils/imageUtils';
-import { getCreatorBadge, saveCreatorBadge } from '../utils/storage';
+import { getCreatorBadge, saveCreatorBadge, isFavorite, addFavorite, removeFavorite, getFavorites } from '../utils/storage';
 import { useCreatorRankings } from '../hooks/useCreatorRankings';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 const LiveViewModal = lazyWithRetry(() => import('./LiveViewModal'), 'LiveViewModal');
-
 const ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
 
-/** growthHistory 의 daysAgo, 없으면 recordDate 로 "N일 전 대비" / "M/D 대비" 캡션을 만든다. */
-function formatSinceLabel(growthHistory) {
-  if (!growthHistory) return null;
-  if (growthHistory.daysAgo != null) return `${growthHistory.daysAgo}일 전 대비`;
-  if (growthHistory.recordDate) {
-    const d = new Date(`${growthHistory.recordDate}T00:00:00+09:00`);
-    if (!Number.isNaN(d.getTime())) return `${d.getMonth() + 1}/${d.getDate()} 대비`;
-  }
-  return null;
+function nextTierLabel(tier) {
+  const key = tier.subdivision > 1 ? tier.key : tier.nextTier?.key;
+  const meta = getCreatorTierMeta(key);
+  if (!meta) return tier.key === 'champion' ? '챔피언 I 완성까지' : '다음 티어까지';
+  return `${meta.ko} ${ROMAN[tier.subdivision > 1 ? tier.subdivision - 1 : 4]}까지`;
 }
 
-/**
- * 음성 재생 시간(초)을 사람이 읽기 좋은 단위로 바꾼다.
- * 1시간 이상은 소수 1자리 시간, 1분 이상은 정수 분, 그 미만은 정수 초로 표시한다.
- */
-function formatVoiceDuration(seconds) {
-  if (seconds >= 3600) return `${(seconds / 3600).toFixed(1)}시간`;
-  if (seconds >= 60) return `${Math.round(seconds / 60)}분`;
-  return `${Math.round(seconds)}초`;
-}
-
-/** 다음 티어 진입까지 남은 점수 캡션. 챔피언이면 null. */
-function nextTierCaption(tier, score) {
-  if (!tier) return null;
-  if (tier.key === 'champion') return '최고 등급';
-  const targetKey = tier.subdivision > 1 ? tier.key : tier.nextTier?.key;
-  const targetMeta = getCreatorTierMeta(targetKey);
-  if (!targetMeta) return null;
-  const targetSub = tier.subdivision > 1 ? tier.subdivision - 1 : 4;
-  const remaining = Math.max(0, (tier.nextGoalScore ?? score) - score);
-  return `${targetMeta.ko} ${ROMAN[targetSub] || ''}까지 ${formatEloScore(remaining)}`;
-}
-
-function TierProgressBar({ tierKey, progressPct, caption }) {
-  const fillVar = tierKey ? `var(--t-${tierKey})` : 'var(--line)';
-  return (
-    <div className="mt-3 w-full">
-      <div className="relative w-full overflow-hidden" style={{ height: 10, borderRadius: 'var(--radius-pill)', background: 'var(--surface-2)' }}>
-        <div style={{ width: `${Math.max(0, Math.min(100, progressPct))}%`, height: '100%', background: fillVar, borderRadius: 'var(--radius-pill)' }} />
-        {[25, 50, 75].map((pct) => (
-          <div key={pct} className="absolute top-0 bottom-0" style={{ left: `${pct}%`, width: 2, background: 'var(--bg)' }} />
-        ))}
-      </div>
-      {caption && <p className="t-small mt-1.5" style={{ color: 'var(--fg-2)' }}>{caption}</p>}
-    </div>
-  );
-}
-
-export default function ProfileHeader({ profile, stats, characters, growthHistory, editing: editingProp, setEditing: setEditingProp }) {
+export default function ProfileHeader({ profile, stats, characters = [], growthHistory, editing: editingProp, setEditing: setEditingProp }) {
   const [showRecap, setShowRecap] = useState(false);
   const [editingInternal, setEditingInternal] = useState(false);
+  const [saved, setSaved] = useState(() => isFavorite(profile?.id));
+  const [saveMessage, setSaveMessage] = useState('');
   const editing = editingProp !== undefined ? editingProp : editingInternal;
   const setEditing = setEditingProp || setEditingInternal;
-
-  const { data: rankingsData } = useCreatorRankings();
-
+  const { data: rankingsData, loading: rankingsLoading } = useCreatorRankings();
   useEffect(() => {
-    const handleHashChange = () => setShowRecap(window.location.hash === '#recap');
-    handleHashChange();
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    const sync = () => setShowRecap(window.location.hash === '#recap');
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
   }, []);
-
-  const closeRecap = useCallback(() => {
-    if (window.location.hash === '#recap') history.back();
-    else setShowRecap(false);
-  }, []);
-
-  const rankings = rankingsData?.rankings;
-  const rankIdx = rankings && profile?.id ? rankings.findIndex((r) => r.id === profile.id) : -1;
-  const globalRank = rankIdx !== -1 ? rankIdx + 1 : null;
-
-  const breakdown = useMemo(() => {
-    if (!stats) return null;
-    const dates = (characters || [])
-      .map((c) => c.createdAt || c.createdDate)
-      .filter(Boolean)
-      .map((d) => toKST(d).getTime())
-      .filter((t) => !isNaN(t));
-    const activityDays = dates.length > 0 ? (toKST().getTime() - Math.min(...dates)) / 86400000 : 0;
-    return { activityDays: Math.floor(activityDays) };
-  }, [stats, characters]);
-
-  const topCharacters = useMemo(() => {
-    if (!characters || characters.length === 0) return [];
-    return [...characters]
-      .sort((a, b) => (b.interactionCount || 0) - (a.interactionCount || 0))
-      .slice(0, 3);
-  }, [characters]);
-  const topCharacter = topCharacters[0] || null;
-
+  const closeRecap = useCallback(() => { if (window.location.hash === '#recap') history.back(); else setShowRecap(false); }, []);
   const score = useMemo(() => calculateCreatorScore(stats, characters), [stats, characters]);
   const tier = useMemo(() => getCreatorTier(score), [score]);
-
-  // baseline(오늘 이전 최신 스냅샷) 대비 증감 — growthHistory 없으면 null → 배지 미표시
-  const base = growthHistory?.baseline || null;
-  const interactionDelta = base ? (stats?.plotInteractionCount || 0) - (base.plot_interaction_count || 0) : null;
-  const followerDelta = base ? (stats?.followerCount || 0) - (base.follower_count || 0) : null;
-  const sinceLabel = formatSinceLabel(growthHistory);
-
-  const playerCardStats = useMemo(() => ([
-    { label: '대화', value: stats?.plotInteractionCount || 0 },
-    { label: '팔로워', value: stats?.followerCount || 0 },
-  ]), [stats]);
-
+  const topCharacters = useMemo(() => [...characters].sort((a, b) => (b.interactionCount || 0) - (a.interactionCount || 0)).slice(0, 3), [characters]);
+  const dates = characters.map(c => c.createdAt || c.createdDate).filter(Boolean).map(d => toKST(d).getTime()).filter(Number.isFinite);
+  const days = dates.length ? Math.max(0, Math.floor((toKST().getTime() - Math.min(...dates)) / 86400000)) : null;
   if (!profile || !stats) return null;
-
-  const caption = nextTierCaption(tier, score);
-
-  return (
-    <>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-4">
-          <PlayerCard
-            name={profile.nickname}
-            handle={profile.username}
-            avatarUrl={profile.profileImageUrl ? proxyThumbnailUrl(profile.profileImageUrl, 320) : undefined}
-            avatarMaxHeight={240}
-            tier={getCreatorTierMeta(tier.key) ? tier.key : undefined}
-            tierHref={profile.username ? `/tier?creator=${encodeURIComponent(profile.username)}` : undefined}
-            division={tier.subdivision}
-            eloRaw={score}
-            rank={globalRank != null && globalRank <= 100 ? globalRank : undefined}
-            stats={playerCardStats}
-          >
-            <TierProgressBar tierKey={getCreatorTierMeta(tier.key) ? tier.key : undefined} progressPct={tier.subProgress ?? 0} caption={caption} />
-          </PlayerCard>
+  const rankIndex = rankingsData?.rankings?.findIndex(r => r.id === profile.id) ?? -1;
+  const globalRank = rankIndex >= 0 ? rankIndex + 1 : null;
+  const goal = tierTarget(tier, score);
+  const nextLabel = nextTierLabel(tier);
+  return <>
+    <div className="profile-overview">
+      <PlayerCard name={profile.nickname} handle={profile.username}
+        avatarUrl={profile.profileImageUrl ? proxyThumbnailUrl(profile.profileImageUrl, 160) : undefined}
+        tier={getCreatorTierMeta(tier.key) ? tier.key : undefined}
+        tierHref={`/tier?creator=${encodeURIComponent(profile.username || profile.id)}`}
+        division={tier.subdivision} eloRaw={score} rank={globalRank}>
+        <div className="profile-tier-progress">
+          <p>{goal ? nextLabel : '최고 티어 도달'} <strong>{goal ? `${formatEloScore(goal.remaining)} ELO` : ''}</strong></p>
+          <div className="growth-progress" role="progressbar" aria-label="티어 진행률" aria-valuemin={0} aria-valuemax={100} aria-valuenow={goal ? Math.round(goal.progress) : 100}><span style={{ width: `${goal ? goal.progress : 100}%` }} /></div>
+          <p>{globalRank ? `공개 제작자 랭킹 ${globalRank}위` : rankingsData?.rankings ? '공개 제작자 랭킹 TOP 100 밖' : rankingsLoading ? '랭킹 확인 중' : '랭킹 정보 없음'}</p>
+          <button type="button" className="eb-btn eb-btn-secondary mt-3 w-full" aria-pressed={saved} onClick={() => {
+            if (saved) removeFavorite(profile.id);
+            else {
+              if (getFavorites().length >= 20) { setSaveMessage('즐겨찾기는 최대 20명까지 저장한다.'); return; }
+              addFavorite(profile.id, profile.nickname, profile.username);
+            }
+            setSaved(isFavorite(profile.id));
+            setSaveMessage('');
+          }}><Star size={14} fill={saved ? 'currentColor' : 'none'} />{saved ? '즐겨찾기에 저장됨' : '즐겨찾기에 저장'}</button>
+          {saveMessage && <p role="status">{saveMessage}</p>}
         </div>
-
-        <div className="lg:col-span-8 flex flex-col gap-4">
-          <div className="flex flex-wrap gap-2">
-            {breakdown?.activityDays > 0 && <span className="eb-chip">D+{breakdown.activityDays}</span>}
-          </div>
-
-          <KpiGrid
-            stats={stats}
-            characters={characters}
-            interactionDelta={interactionDelta}
-            followerDelta={followerDelta}
-            sinceLabel={sinceLabel}
-            topCharacter={topCharacter}
-          />
-
-          <CreatorPills
-            characters={characters}
-            stats={stats}
-            creatorId={profile.id || profile.username || 'unknown'}
-            editing={editing}
-            setEditing={setEditing}
-          />
-
-          <TopCharactersPanel characters={topCharacters} />
+      </PlayerCard>
+      <div className="profile-details">
+        <CreatorGrowth stats={stats} score={score} tier={tier} growthHistory={growthHistory} nextLabel={nextLabel} />
+        <div className="profile-facts">
+          <span>캐릭터<strong>{characters.length.toLocaleString('ko-KR')}개</strong></span>
+          {days != null && <span>창작 여정<strong>{days + 1}일째</strong></span>}
+          {characters.length > 0 && <span>캐릭터당 대화<strong>{formatNumber(Math.round((stats.plotInteractionCount || 0) / characters.length))}</strong></span>}
+          {stats.voicePlayCount != null && <span>음성 재생<strong>{formatNumber(stats.voicePlayCount)}{stats.voicePlayUnit || '회'}</strong></span>}
         </div>
-      </div>
-
-      {/* LiveView 모달 — portal 로 document.body 에 렌더링 */}
-      {showRecap && createPortal(
-        <Suspense fallback={null}>
-          <LiveViewModal
-            isOpen={showRecap}
-            onClose={closeRecap}
-            characters={characters || []}
-            stats={stats}
-            profile={profile}
-            tier={tier}
-            score={score}
-            globalRank={globalRank}
-          />
-        </Suspense>,
-        document.body
-      )}
-    </>
-  );
-}
-
-function KpiTile({ label, children, delta, sinceLabel, caption }) {
-  const showDelta = delta != null && Number.isFinite(delta) && delta !== 0;
-  return (
-    <div className="eb-tile flex flex-col gap-1.5">
-      <span className="t-small" style={{ color: 'var(--fg-2)' }}>{label}</span>
-      {children}
-      {caption && <span className="t-small" style={{ color: 'var(--fg-3)' }}>{caption}</span>}
-      {showDelta && (
-        <div className="flex items-center gap-1.5">
-          <Delta value={delta} />
-          {sinceLabel && <span className="t-small" style={{ color: 'var(--fg-3)' }}>{sinceLabel}</span>}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * 프로필 KPI 그리드다. 누적 대화, 팔로워, 캐릭터 수, 대표 캐릭터, 캐릭터당 평균 대화,
- * 음성 재생(없으면 최고 캐릭터 대화)을 3행 2열로 보여준다.
- * 대표 캐릭터 타일은 캐릭터 이미지를 타일 배경으로 깔고(블러 + 비네팅) 그 위에 이름/대화수를 얹는다.
- */
-function KpiGrid({ stats, characters, interactionDelta, followerDelta, sinceLabel, topCharacter }) {
-  const interactions = stats?.plotInteractionCount || 0;
-  const followers = stats?.followerCount || 0;
-  const charCount = characters?.length ?? stats?.plotCount ?? 0;
-  const topImageUrl = topCharacter?.imageUrl || topCharacter?.imageUrls?.[0];
-  const avgPerChar = charCount > 0 ? Math.round(interactions / charCount) : 0;
-  const hasVoiceStat = stats?.voicePlayCount != null;
-  const isVoiceSeconds = hasVoiceStat && stats.voicePlayUnit === '초';
-  const secondaryLabel = hasVoiceStat ? (isVoiceSeconds ? '음성 재생 시간' : '음성 재생 횟수') : '최고 캐릭터 대화';
-  const secondaryCaption = hasVoiceStat ? '전체 캐릭터 누적' : '가장 많이 대화한 캐릭터';
-
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      <KpiTile label="누적 대화" delta={interactionDelta} sinceLabel={sinceLabel}>
-        <Num value={interactions} size="h1" />
-      </KpiTile>
-
-      <KpiTile label="팔로워" delta={followerDelta} sinceLabel={sinceLabel}>
-        <Num value={followers} size="h1" />
-      </KpiTile>
-
-      <KpiTile label="캐릭터">
-        <Num value={charCount} size="h1" />
-      </KpiTile>
-
-      <div className="eb-tile relative flex flex-col justify-end overflow-hidden">
-        {topImageUrl && (
-          <img
-            src={topImageUrl}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{ objectPosition: '50% 20%', filter: 'blur(2px)', transform: 'scale(1.08)' }}
-          />
-        )}
-        {topImageUrl && (
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, transparent 25%, color-mix(in srgb, var(--bg) 80%, transparent) 100%),' +
-                'linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.15) 55%, transparent 80%)',
-            }}
-          />
-        )}
-        <div className="relative flex flex-col gap-0.5 min-w-0">
-          <span className="t-small truncate" style={{ color: topImageUrl ? 'rgba(255,255,255,0.78)' : 'var(--fg-2)' }}>
-            대표 캐릭터
-          </span>
-          {topCharacter ? (
-            <>
-              <p className="t-h3 truncate" style={{ color: topImageUrl ? '#fff' : 'var(--fg)' }}>{topCharacter.name}</p>
-              {topCharacter.interactionCount > 0 && (
-                <span style={{ color: topImageUrl ? '#fff' : 'var(--fg)' }}>
-                  <Num value={topCharacter.interactionCount} size="body" />
-                </span>
-              )}
-            </>
-          ) : (
-            <p className="t-body" style={{ color: 'var(--fg-3)' }}>—</p>
-          )}
-        </div>
-      </div>
-
-      <KpiTile label="캐릭터당 평균 대화">
-        <Num value={avgPerChar} size="h1" />
-      </KpiTile>
-
-      <KpiTile label={secondaryLabel} caption={secondaryCaption}>
-        {isVoiceSeconds ? (
-          <Num value={formatVoiceDuration(stats.voicePlayCount)} size="h1" />
-        ) : (
-          <Num value={hasVoiceStat ? stats.voicePlayCount : (topCharacter?.interactionCount || 0)} unit={hasVoiceStat ? '회' : undefined} size="h1" />
-        )}
-      </KpiTile>
-    </div>
-  );
-}
-
-/**
- * 인기 캐릭터 TOP 3 패널이다. 대화 수 상위 3개 캐릭터를 정적 행으로 보여준다.
- * ProfileHeader 는 캐릭터 상세를 여는 핸들러가 없으므로 클릭 불가능한 정적 카드로 그린다.
- */
-function TopCharactersPanel({ characters }) {
-  if (!characters || characters.length === 0) return null;
-
-  return (
-    <div className="eb-tile flex flex-col gap-3 lg:flex-1">
-      <span className="t-small" style={{ color: 'var(--fg-2)' }}>인기 캐릭터 TOP 3</span>
-      <div className="flex flex-col gap-2.5">
-        {characters.map((c, i) => (
-          <div key={c.id || i} className="flex items-center gap-3 min-w-0">
-            <CharCard
-              name={c.name}
-              imageUrl={c.imageUrl || c.imageUrls?.[0]}
-              size="mini"
-              interactive={false}
-              showRarity={false}
-            />
-            <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-              <p className="t-h3 truncate">{c.name}</p>
-              {c.interactionCount > 0 && <Num value={c.interactionCount} size="body" unit="대화" />}
-            </div>
-            {c.globalRank != null && c.globalRank <= 100 && (
-              <span
-                className="t-label shrink-0 flex items-center justify-center"
-                style={{
-                  height: 24, padding: '0 8px', borderRadius: 'var(--radius-pill)',
-                  background: 'var(--surface-2)', color: 'var(--fg-2)',
-                }}
-              >
-                #{c.globalRank}
-              </span>
-            )}
-          </div>
-        ))}
+        <CreatorPills key={profile.id || profile.username} characters={characters} stats={stats} creatorId={profile.id || profile.username} editing={editing} setEditing={setEditing} />
       </div>
     </div>
-  );
+    {topCharacters.length > 0 && <section className="profile-top-plots eb-tile">
+      <h2 className="t-h3 mb-3">함께 쌓아온 이야기</h2>
+      <div className="gap-4">{topCharacters.map(c => <a key={c.id} href={`https://zeta-ai.io/ko/plots/${c.id}/profile`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 min-w-0">
+        <CharCard name={c.name} imageUrl={c.imageUrl ? proxyThumbnailUrl(c.imageUrl, 80) : undefined} size="mini" interactive={false} showRarity={false} />
+        <div className="flex-1 min-w-0"><p className="t-h3 truncate">{c.name}</p><p className="t-small" style={{ color: 'var(--fg-3)' }}>{formatNumber(c.interactionCount || 0)} 대화</p></div>
+        {c.globalRank && <RankMark rank={c.globalRank} />}
+      </a>)}</div>
+    </section>}
+    {showRecap && createPortal(<Suspense fallback={null}><LiveViewModal isOpen={showRecap} onClose={closeRecap} characters={characters} stats={stats} profile={profile} tier={tier} score={score} globalRank={globalRank} /></Suspense>, document.body)}
+  </>;
 }
 
 // ===== 크리에이터 특성 Pill 뱃지(칭호 스티커) =====
@@ -414,7 +171,7 @@ function CreatorPills({ characters, stats, creatorId, editing, setEditing }) {
           className="t-ui inline-flex items-center gap-1.5 shrink-0"
           style={{
             height: 32, padding: '0 12px', borderRadius: 'var(--radius-pill)',
-            background: 'var(--surface-2)', border: '2px solid var(--accent-ink)', fontWeight: 700, fontSize: 13,
+            background: 'var(--surface-2)', border: '1px solid var(--line)', fontWeight: 700, fontSize: 13,
           }}
         >
           <span style={{ fontSize: 16, lineHeight: 1 }} aria-hidden="true">{p.emoji}</span>
