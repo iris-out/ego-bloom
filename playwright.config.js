@@ -8,6 +8,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     headless: true,
+    launchOptions: globalThis.process.env.CHROME_PATH ? { executablePath: globalThis.process.env.CHROME_PATH } : {},
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
@@ -15,7 +16,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run preview',
     url: 'http://localhost:4173',
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !globalThis.process.env.CI,
     timeout: 30000,
   },
 });

@@ -241,23 +241,24 @@ async function saveAndFetchTagHistory(tagScores) {
 
 /**
  * 오래된 히스토리 행 정리
- * - plot_history : 48시간 이상 경과 → 삭제
+ * - plot_history : 제작자 프로필의 7일 플롯 증가 기준을 위해 8일 보관
  * - tag_history  : 48시간 이상 경과 → 삭제 (트렌드 차트가 최대 48h 조회)
  */
 async function cleanOldHistory() {
   if (!supabase) return;
 
   const cutoff48h = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+  const cutoff8d = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
 
   const [plotResult, tagResult] = await Promise.all([
-    supabase.from('plot_history').delete({ count: 'exact' }).lt('captured_at', cutoff48h),
+    supabase.from('plot_history').delete({ count: 'exact' }).lt('captured_at', cutoff8d),
     supabase.from('tag_history').delete({ count: 'exact' }).lt('captured_at', cutoff48h),
   ]);
 
   if (plotResult.error) {
     console.error('🧹 plot_history 정리 실패:', plotResult.error.message);
   } else {
-    console.log(`🧹 plot_history: ${plotResult.count ?? '?'}건 삭제 (48h 초과)`);
+    console.log(`🧹 plot_history: ${plotResult.count ?? '?'}건 삭제 (8일 초과)`);
   }
 
   if (tagResult.error) {
