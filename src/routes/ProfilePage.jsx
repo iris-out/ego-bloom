@@ -122,19 +122,23 @@ export default function ProfilePage() {
   const [cacheRemaining, setCacheRemaining] = useState(null);
   const [showChangelog, setShowChangelog] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
-  const [history, setHistory] = useState(null); // 1일 전 대비 성장 baseline
+  const [history, setHistory] = useState(null);
 
   const { data: rankingLatest } = useRankingData();
 
   useEffect(() => {
     if (!data?.profile?.id) return;
     const controller = new AbortController();
-    fetch(`/api/get-creator-history?id=${encodeURIComponent(data.profile.id)}`, { signal: controller.signal })
+    const plotIds = (data.characters || []).map(plot => plot.id)
+      .filter(id => /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(id)).slice(0, 20);
+    const query = new URLSearchParams({ id: data.profile.id });
+    if (plotIds.length) query.set('plotIds', plotIds.join(','));
+    fetch(`/api/get-creator-history?${query}`, { signal: controller.signal })
       .then(response => { if (!response.ok) throw new Error('history unavailable'); return response.json(); })
       .then(result => { if (!controller.signal.aborted) setHistory(result); })
       .catch(() => { if (!controller.signal.aborted) setHistory({ error: true }); });
     return () => controller.abort();
-  }, [data?.profile?.id, data?.stats]);
+  }, [data?.profile?.id, data?.characters]);
 
   // ranking_latest.json → 캐릭터 id 로 찾는 전역 랭킹 맵. useRankingData 가 파일을 한 번만 받아오고,
   // 여기서는 매번 파생만 한다.
@@ -312,6 +316,7 @@ export default function ProfilePage() {
         imageUrl: c.imageUrl, imageUrls: c.imageUrls,
         hashtags: c.hashtags, tags: c.tags,
         createdAt: c.createdAt, createdDate: c.createdDate,
+        updatedAt: c.updatedAt,
         unlimitedAllowed: c.unlimitedAllowed, starCount: c.starCount,
         isLongDescriptionPublic: c.isLongDescriptionPublic,
         shortDescription: c.shortDescription,
