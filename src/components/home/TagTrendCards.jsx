@@ -142,7 +142,7 @@ export default function TagTrendCards({
           ))}
         </div>
       ) : (
-        <p className="py-6 text-center t-body" style={{ color: 'var(--fg-3)' }}>표시할 태그 데이터가 없습니다.</p>
+        <p className="py-6 text-center t-body" style={{ color: 'var(--fg-3)' }}>표시할 태그 데이터가 없어요.</p>
       )}
     </section>
   );

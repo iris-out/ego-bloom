@@ -72,7 +72,7 @@ export default function ProfileHeader({ profile, stats, characters = [], growthH
   const toggleFavorite = () => {
     if (saved) removeFavorite(profile.id);
     else {
-      if (getFavorites().length >= 20) { setSaveMessage('즐겨찾기는 최대 20명까지 저장한다.'); return; }
+      if (getFavorites().length >= 20) { setSaveMessage('즐겨찾기는 최대 20명까지 저장할 수 있어요.'); return; }
       addFavorite(profile.id, profile.nickname, profile.username);
     }
     setSaved(isFavorite(profile.id));
@@ -174,8 +174,8 @@ function CreatorPills({ allTitles, creatorId, editing, setEditing }) {
     <button type="button" className="eb-btn-icon creator-title-edit" aria-label="대표 칭호 편집" title="대표 칭호 편집" onClick={() => setEditing(true)}><Pencil size={16} /></button>
 
     <Modal open={editing} onClose={() => setEditing(false)} title="대표 칭호 편집">
-      <p className="creator-picker-count">대표 칭호는 최대 3개를 표시한다. ({activeIds.length} / 3)</p>
-      {allEarned.length === 0 && <p className="t-small">아직 획득한 칭호가 없다.</p>}
+      <p className="creator-picker-count">대표 칭호는 최대 3개까지 표시해요. ({activeIds.length} / 3)</p>
+      {allEarned.length === 0 && <p className="t-small">아직 획득한 칭호가 없어요.</p>}
       <div className="creator-picker-list">{allEarned.map(title => {
         const fixed = FIXED_BADGE_IDS.includes(title.id);
         const checked = activeIds.includes(title.id);

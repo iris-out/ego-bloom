@@ -24,7 +24,7 @@ export function createRotorState(extent = 180) {
 }
 
 function crash(state) {
-  return { ...state, phase: 'crashed', speed: 0, vx: 0, vy: 0, vz: 0, throttle: 0, crashElapsed: 0, message: '충돌 · 3초 후 착륙장으로 돌아갑니다' };
+  return { ...state, phase: 'crashed', speed: 0, vx: 0, vy: 0, vz: 0, throttle: 0, crashElapsed: 0, message: '충돌 · 3초 후 착륙장으로 돌아가요' };
 }
 
 /** 페달 한 번에 기수가 도는 각속도(rad/s) 다. */
@@ -37,7 +37,7 @@ export function stepRotor(previous, input = {}, delta = 0, extent = 180, buildin
   if (state.phase === 'crashed') {
     state.crashElapsed = (state.crashElapsed || 0) + Math.max(0, finite(delta));
     if (state.crashElapsed >= 3 - 1e-9) return createRotorState(extent);
-    state.message = `충돌 · ${Math.ceil(3 - state.crashElapsed)}초 후 착륙장으로 돌아갑니다`;
+    state.message = `충돌 · ${Math.ceil(3 - state.crashElapsed)}초 후 착륙장으로 돌아가요`;
     return state;
   }
   state.throttle = clamp(input.throttle, 0, 1);
@@ -86,7 +86,7 @@ export function stepRotor(previous, input = {}, delta = 0, extent = 180, buildin
     const tx = (-state.x / toward) * want, tz = (-state.z / toward) * want;
     const blend = 1 - Math.exp(-dt * 1.6);
     state.vx += (tx - state.vx) * blend; state.vz += (tz - state.vz) * blend;
-    state.message = '비행 구역 이탈 · 자동으로 도시 안쪽으로 돌아갑니다';
+    state.message = '비행 구역 이탈 · 자동으로 도시 안쪽으로 돌아가요';
   } else if (state.message?.includes('비행 구역')) state.message = '';
 
   const from = { x: state.x, y: state.y, z: state.z };

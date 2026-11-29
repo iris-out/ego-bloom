@@ -89,7 +89,7 @@ test('mobile search, tier selection and touch controls stay within viewport',asy
 test('API error retries successfully and empty city offers model gallery',async({page})=>{
   let failed=true;await page.route('**/api/get-world-data',route=>route.fulfill(failed?{status:503,json:{error:'unavailable'}}:{json:{buildings:[]}}));
   await enterWorld(page);
-  await expect(page.getByRole('heading',{name:'도시에 연결하지 못했습니다'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'도시에 연결하지 못했어요'})).toBeVisible();
   failed=false;await page.getByRole('button',{name:'다시 시도',exact:true}).first().click();
   await expect(page.getByRole('heading',{name:'첫 번째 제작자를 기다리는 도시'})).toBeVisible();
   await page.getByRole('button',{name:'건물 컬렉션 둘러보기'}).click();

@@ -48,7 +48,7 @@ function carRide(key) {
 
 const walkRide = {
   kind: 'walk', key: 'walk', ko: '도보', code: 'WLK',
-  eyebrow: 'EGO FOOT / ON FOOT', note: '내려서 걷는다. 무기를 들 수 있다.',
+  eyebrow: 'EGO FOOT / ON FOOT', note: '내려서 걸어요. 무기를 들 수 있어요.',
   bars: { speed: unit(RUN_SPEED, TOP_SPEED), agility: 1, stability: 1 },
 };
 

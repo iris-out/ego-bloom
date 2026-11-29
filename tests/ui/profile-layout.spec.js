@@ -1,11 +1,10 @@
 import { test, expect } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });
-
 const id = '12345678-1234-1234-1234-123456789abc';
 const plots = Array.from({ length: 6 }, (_, index) => ({
   id: `profile-plot-${index}`, name: `대표 캐릭터 ${index + 1}`, interactionCount: 3277000 - index * 200000,
-  createdAt: '2025-03-01T00:00:00Z', hashtags: ['순애', '로맨스'], imageUrl: '/profile-fixture.svg',
+  createdAt: '2025-03-01T00:00:00Z', hashtags: ['순애', '로맨스'], imageUrl: '/profile-fixture.svg', unlimitedAllowed: index === 0,
 }));
 
 async function mockProfile(page, { empty = false, historyError = false } = {}) {
@@ -40,9 +39,14 @@ test('profile shows the proposed hero, growth, title strip, and hidden share car
   await expect(page.locator('.creator-hero .creator-title-pill')).toHaveCount(3);
   await expect(page.locator('.creator-hero-metrics')).toContainText('+185.8만');
   await expect(page.locator('.creator-growth-panel')).toContainText('+185.8만');
+  await expect(page.locator('.creator-growth-chart')).toBeVisible();
+  await expect(page.locator('.creator-interval')).toHaveCount(3);
   await expect(page.locator('.creator-plot-panel')).toContainText('플롯별 증가');
   await expect(page.locator('.creator-plot-panel')).toContainText('+47.7만');
+  await expect(page.locator('.creator-plot-row .creator-bar-track')).toHaveCount(2);
+  await expect(page.locator('.creator-contribution svg')).toHaveAttribute('aria-label', /상위 3개 플롯 대화 비중/);
   await expect(page.locator('.creator-activity-panel')).toContainText('#순애');
+  await expect(page.locator('.creator-tag-row .creator-bar-track')).toHaveCount(2);
   await expect(page.getByRole('dialog', { name: '공유 카드' })).toHaveCount(0);
 
   for (const theme of ['dark', 'light']) {
@@ -60,6 +64,10 @@ test('profile shows the proposed hero, growth, title strip, and hidden share car
       if (width <= 540) {
         const positions = await page.evaluate(() => ({ growth: document.querySelector('.creator-growth-panel').getBoundingClientRect().y, plots: document.querySelector('.creator-plot-panel').getBoundingClientRect().y }));
         expect(positions.plots).toBeGreaterThan(positions.growth);
+        const sizes = await page.evaluate(() => ({ metric: parseFloat(getComputedStyle(document.querySelector('.creator-hero-metrics span')).fontSize), pill: parseFloat(getComputedStyle(document.querySelector('.creator-title-pill')).fontSize), rank: parseFloat(getComputedStyle(document.querySelector('.creator-tier-copy span')).fontSize) }));
+        expect(sizes.metric).toBeGreaterThanOrEqual(12);
+        expect(sizes.pill).toBeGreaterThanOrEqual(12);
+        expect(sizes.rank).toBeGreaterThanOrEqual(12);
       }
       if (width >= 1100) {
         const positions = await page.evaluate(() => ({ heroRight: document.querySelector('.creator-hero').getBoundingClientRect().right, showcaseLeft: document.querySelector('.creator-showcase').getBoundingClientRect().left }));
@@ -97,6 +105,9 @@ test('profile shows the proposed hero, growth, title strip, and hidden share car
   await expect(page.getByRole('tab', { name: '캐릭터', exact: true })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('tab', { name: '업적', exact: true }).click();
   await expect(page.getByRole('tab', { name: '업적', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('언리밋', { exact: true })).toHaveCount(0);
+  await page.getByRole('tab', { name: '통계', exact: true }).click();
+  await expect(page.getByText('언리밋 비율', { exact: true })).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('button', { name: '즐겨찾기 해제', exact: true })).toBeVisible();
   expect(await page.evaluate(key => JSON.parse(localStorage.getItem('zeta_creator_badges'))[key], id)).toEqual(savedTitles);
@@ -123,11 +134,11 @@ test('empty profiles and missing history show honest states', async ({ page }) =
   await mockProfile(page, { empty: true, historyError: true });
   await expect(page.getByText('이전 기록 조회 실패', { exact: true })).toBeVisible();
   await expect(page.locator('.creator-growth-panel')).toContainText('기록 조회 실패');
-  await expect(page.locator('.creator-plot-panel')).toContainText('공개 플롯이 없다.');
+  await expect(page.locator('.creator-plot-panel')).toContainText('공개 플롯이 없어요.');
   await expect(page.locator('.creator-hero-tier')).toContainText('100위 밖');
   await page.getByRole('button', { name: '대표 칭호 편집', exact: true }).click();
   await expect(page.getByRole('dialog', { name: '대표 칭호 편집' })).toBeVisible();
-  await expect(page.getByText('아직 획득한 칭호가 없다.', { exact: true })).toBeVisible();
+  await expect(page.getByText('아직 획득한 칭호가 없어요.', { exact: true })).toBeVisible();
 });
 
 test('obsolete and empty title preferences keep the editor usable', async ({ page }) => {

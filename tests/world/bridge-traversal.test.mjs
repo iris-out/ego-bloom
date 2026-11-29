@@ -198,7 +198,7 @@ test('stepCar crosses a ramp support below the visible deck instead of stopping 
   const support = { x: point[0], z: point[1], width: 2, depth: 2,
     height: point[2] - 0.6, roofMargin: 0 };
   const next = stepCar(state, {}, 0.05, extent, [support]);
-  assert.notEqual(next.message, '막혔다');
+  assert.notEqual(next.message, '막혔어요');
   assert.ok(Math.hypot(next.x - state.x, next.z - state.z) > 0.4, 'vehicle did not cross the support footprint');
 });
 

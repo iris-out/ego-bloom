@@ -181,7 +181,7 @@ function OverviewMap({buildings, selected, cameraRef, onFocus, onSelect, onAirpo
   };
   return <section className={compact?"world-map world-map-compact":"world-map"} aria-label="도시 전체 지도">
     <div className="world-map-heading"><span>도시 전체 지도</span><span>N ↑</span></div>
-    <svg viewBox="0 0 100 100" role="img" aria-label="전체 제작자 위치. 지도를 누르면 해당 위치로 이동합니다." onClick={visit}>
+    <svg viewBox="0 0 100 100" role="img" aria-label="전체 제작자 위치. 지도를 누르면 해당 위치로 이동해요." onClick={visit}>
       <rect width="100" height="100" fill="var(--surface-2)" />
       {staticLayers.nature.map(n=><polygon key={n.key} points={n.points} fill="var(--nature)" opacity=".18"/>)}
       {staticLayers.beaches.map((points,index)=><polygon key={index} points={points} fill="var(--t-bronze)" opacity=".25"/>)}

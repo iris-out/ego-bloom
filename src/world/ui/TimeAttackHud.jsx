@@ -16,7 +16,7 @@ export default function TimeAttackHud({ onClose }) {
     {!done && <b className="wui-attack-clock">{formatTimeAttack(run.remaining)}</b>}
     <b className="wui-attack-score">{run.score}<em>점</em></b>
     {done && <>
-      <span className="wui-attack-note">3분 동안 {run.score}대를 부쉈다</span>
+      <span className="wui-attack-note">3분 동안 {run.score}대를 부쉈어요</span>
       <button type="button" className="wui-tab" onClick={onClose}>닫기</button>
     </>}
   </div>;

@@ -31,9 +31,9 @@ test('mobile search opens a partial profile before plots and exposes goals and t
   await expect(consent).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
   await consent.getByRole('button', { name: /모두 읽었으며/ }).click();
-  await consent.getByRole('button', { name: '확인했습니다', exact: true }).click();
+  await consent.getByRole('button', { name: '확인했어요', exact: true }).click();
   await expect(page.getByRole('heading', { name: '제작자 테스트' })).toBeVisible();
-  await expect(page.getByText('작품 목록을 불러오는 중이다.')).toBeVisible();
+  await expect(page.getByText('작품 목록을 불러오는 중이에요.')).toBeVisible();
   await expect(page.getByRole('heading', { name: '다음 업적' })).toHaveCount(0);
   showPlots();
   await expect(page.getByRole('heading', { name: '다음 업적' })).toBeVisible();

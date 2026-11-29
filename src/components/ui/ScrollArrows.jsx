@@ -39,28 +39,22 @@ function useScrollEdges(ref) {
   return edges;
 }
 
-/**
- * 가로 스크롤 영역의 좌/우 스크롤 어포던스. 스크롤 가능 방향에만 32 원형 버튼을 띄운다.
- * 호버 가능한 포인터(마우스)에서만 노출한다 — 터치 기기는 스와이프로 충분하다.
- * `position: relative` 부모 안에 둘 것.
- *
- * props: { targetRef, size? }
- */
-export default function ScrollArrows({ targetRef, size = 32 }) {
+// overlay는 position: relative 부모가 필요하다. inline은 제목 옆에 배치한다.
+export default function ScrollArrows({ targetRef, size = 32, placement = 'overlay' }) {
   const { canLeft, canRight } = useScrollEdges(targetRef);
 
   const scroll = useCallback(
     (dir) => {
       const el = targetRef.current;
       if (el) {
-        el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.8, 220), behavior: 'smooth' });
+        el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.8, 220), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
       }
     },
     [targetRef]
   );
 
   const base =
-    'hidden [@media(hover:hover)]:flex absolute top-1/2 -translate-y-1/2 z-30 items-center justify-center rounded-full ' +
+    (placement === 'inline' ? 'flex ' : 'hidden [@media(hover:hover)]:flex absolute top-1/2 -translate-y-1/2 z-30 ') + 'items-center justify-center rounded-full ' +
     'bg-surface-2 border border-line text-fg-2 hover:text-fg transition-opacity duration-200 ' +
     'active:scale-95 motion-reduce:transition-none';
   const dim = { width: size, height: size };
@@ -72,6 +66,7 @@ export default function ScrollArrows({ targetRef, size = 32 }) {
         type="button"
         aria-label="이전으로 스크롤"
         onClick={() => scroll(-1)}
+        aria-hidden={!canLeft}
         className={`${base} left-1 ${canLeft ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
         style={dim}
         tabIndex={canLeft ? 0 : -1}
@@ -82,6 +77,7 @@ export default function ScrollArrows({ targetRef, size = 32 }) {
         type="button"
         aria-label="다음으로 스크롤"
         onClick={() => scroll(1)}
+        aria-hidden={!canRight}
         className={`${base} right-1 ${canRight ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
         style={dim}
         tabIndex={canRight ? 0 : -1}

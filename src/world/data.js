@@ -6,15 +6,15 @@ export async function fetchWorld({signal, fetcher=fetch, timeout=15000}={}) {
   const timer=setTimeout(()=>controller.abort(),timeout);
   try {
     const response=await fetcher('/api/get-world-data',{signal:controller.signal});
-    if (!response.ok) throw new Error('도시 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.');
+    if (!response.ok) throw new Error('도시 데이터를 불러오지 못했어요. 잠시 후 다시 시도해주세요.');
     const payload=await response.json();
     if (!Array.isArray(payload.buildings) || payload.buildings.length>1000 || payload.buildings.some(b=>
       !b || typeof b.id!=='string' || !Number.isFinite(b.x) || !Number.isFinite(b.z) || !Number.isFinite(b.height) || b.height<=0
-    )) throw new Error('도시 데이터 형식이 올바르지 않습니다. 다시 시도해주세요.');
+    )) throw new Error('도시 데이터 형식이 올바르지 않아요. 다시 시도해주세요.');
     return payload.buildings;
   } catch(error) {
     if (signal?.aborted) throw error;
-    if (error.name==='AbortError') throw new Error('연결 시간이 초과되었습니다. 다시 시도해주세요.');
+    if (error.name==='AbortError') throw new Error('연결 시간이 초과됐어요. 다시 시도해주세요.');
     throw error;
   } finally {
     clearTimeout(timer);

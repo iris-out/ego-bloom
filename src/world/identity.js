@@ -3,14 +3,14 @@ const STORAGE_KEY = 'eb-world-pilot';
 
 // 3D 모델은 planes/ 에 있고, 여기에는 2D UI 가 쓰는 이름만 둔다.
 export const PLANE_META = {
-  jet: { ko: '라이트 제트', code: 'JET', eyebrow: 'EGO AIR / LIGHT JET', note: '가볍고 민첩한 기본 기체다.' },
-  fighter: { ko: '전투기', code: 'FTR', eyebrow: 'EGO AIR / FIGHTER', note: '삼각익에 쌍수직미익을 단 군용기다.' },
-  prop: { ko: '프로펠러 전투기', code: 'PRP', eyebrow: 'EGO AIR / PROP FIGHTER', note: '기관총만 달았지만 연사가 가장 빠르다.' },
-  interceptor: { ko: '요격기', code: 'ITC', eyebrow: 'EGO AIR / INTERCEPTOR', note: '연료를 쓰는 작은 제트다. Shift 로 1080km/h, Q 로 켜는 강화 부스트는 1340km/h 까지 낸다.' },
-  shotgun: { ko: '샷거너', code: 'SGN', eyebrow: 'EGO AIR / SHOTGUNNER', note: '요격기 동체를 공유하는 2연장 산탄 전투기다. 한 번 누르면 팡-팡 발사한다.' },
-  bomber: { ko: '폭격기', code: 'BMR', eyebrow: 'EGO AIR / BOMBER', note: '폭탄창을 열고 아래로 폭탄을 떨군다.' },
-  helicopter: { ko: '헬기', code: 'HEL', eyebrow: 'EGO AIR / HELICOPTER', note: '방향키로 로터 출력을 올려 수직으로 뜬다. 좌우 기관총 2정으로 사격한다.' },
-  airship: { ko: '비행선', code: 'AIR', eyebrow: 'EGO AIR / AIRSHIP', note: 'W/S로 상승·하강, A/D로 선회한다. 스로틀로 천천히 순항하고 손을 놓으면 고도를 유지한다.' },
+  jet: { ko: '라이트 제트', code: 'JET', eyebrow: 'EGO AIR / LIGHT JET', note: '가볍고 민첩한 기본 기체예요.' },
+  fighter: { ko: '전투기', code: 'FTR', eyebrow: 'EGO AIR / FIGHTER', note: '삼각익에 쌍수직미익을 단 군용기예요.' },
+  prop: { ko: '프로펠러 전투기', code: 'PRP', eyebrow: 'EGO AIR / PROP FIGHTER', note: '기관총만 달았지만 연사가 가장 빨라요.' },
+  interceptor: { ko: '요격기', code: 'ITC', eyebrow: 'EGO AIR / INTERCEPTOR', note: '연료를 쓰는 작은 제트예요. Shift 로 1080km/h, Q 로 켜는 강화 부스트는 1340km/h 까지 내요.' },
+  shotgun: { ko: '샷거너', code: 'SGN', eyebrow: 'EGO AIR / SHOTGUNNER', note: '요격기 동체를 공유하는 2연장 산탄 전투기예요. 한 번 누르면 팡-팡 발사해요.' },
+  bomber: { ko: '폭격기', code: 'BMR', eyebrow: 'EGO AIR / BOMBER', note: '폭탄창을 열고 아래로 폭탄을 떨궈요.' },
+  helicopter: { ko: '헬기', code: 'HEL', eyebrow: 'EGO AIR / HELICOPTER', note: '방향키로 로터 출력을 올려 수직으로 떠요. 좌우 기관총 2정으로 사격해요.' },
+  airship: { ko: '비행선', code: 'AIR', eyebrow: 'EGO AIR / AIRSHIP', note: 'W/S로 상승·하강, A/D로 선회해요. 스로틀로 천천히 순항하고 손을 놓으면 고도를 유지해요.' },
 };
 export const PLANE_KEYS = Object.keys(PLANE_META);
 /** Jet remains a supported scene/network model, but is no longer a player choice. */
@@ -19,20 +19,20 @@ export const DEFAULT_PLAYER_PLANE = 'fighter';
 
 // 지상 차량은 비행기와 따로 고른다. 모드를 바꿔도 각각의 선택이 남는다.
 export const VEHICLE_META = {
-  sedan: { ko: '세단', code: 'SDN', eyebrow: 'EGO ROAD / SEDAN', note: '안정적이고 접지력이 좋은 4도어다.' },
-  suv: { ko: 'SUV', code: 'SUV', eyebrow: 'EGO ROAD / SUV', note: '차고가 높아 시야가 넓고 무겁게 달린다.' },
-  convertible: { ko: '오픈카', code: 'CNV', eyebrow: 'EGO ROAD / CONVERTIBLE', note: '지붕을 연 2+2 스포츠 컨버터블이다.' },
-  drift: { ko: '드리프트 튜닝카', code: 'DFT', eyebrow: 'EGO ROAD / DRIFT', note: '오픈카 기반 튜닝카. Space로 드리프트를 시작하고 가속과 반대 조향으로 미끄러짐을 조절한다.' },
-  coupe: { ko: '쿠페', code: 'CPE', eyebrow: 'EGO ROAD / FOUR-DOOR COUPE', note: '유려한 지붕선을 지닌 4도어 쿠페다.' },
-  supercar: { ko: '슈퍼카', code: 'SUP', eyebrow: 'EGO ROAD / SUPERCAR', note: '낮고 넓은 2인승 슈퍼카다.' },
-  electric: { ko: '전기차', code: 'EV', eyebrow: 'EGO ROAD / ELECTRIC', note: '조용한 단일 감속기와 회생 제동을 쓰는 전기 세단이다.' },
-  formula: { ko: '포뮬러', code: 'F1', eyebrow: 'EGO FORMULA / OPEN WHEEL', note: '300km/h까지 가속하는 현대식 오픈휠 머신이다. Space로 드리프트한다.' },
-  truck: { ko: '트럭', code: 'TRK', eyebrow: 'EGO ROAD / TRUCK', note: '적재함을 단 캡오버 트럭이다. 느리고 회전 반경이 크다.' },
-  motorcycle: { ko: '오토바이', code: 'MTC', eyebrow: 'EGO ROAD / MOTORCYCLE', note: '가볍고 빠르지만 접지력이 낮다.' },
-  tank: { ko: '전차', code: 'TNK', eyebrow: 'EGO ARMOR / TANK', note: '직사포를 쏘는 주력전차다. 느리지만 단단하다.' },
-  howitzer: { ko: '자주포', code: 'SPG', eyebrow: 'EGO ARMOR / HOWITZER', note: '곡사포로 멀리 있는 목표를 때린다.' },
-  armored: { ko: '장갑차', code: 'APC', eyebrow: 'EGO ARMOR / APC', note: '장전이 빠른 기관포를 단 차륜형이다.' },
-  aa: { ko: '대공포', code: 'AAA', eyebrow: 'EGO ARMOR / ANTI-AIR', note: '분당 300발을 퍼붓는 대공 자주포다. 2배에서 8배까지 조준경을 당긴다.' },
+  sedan: { ko: '세단', code: 'SDN', eyebrow: 'EGO ROAD / SEDAN', note: '안정적이고 접지력이 좋은 4도어예요.' },
+  suv: { ko: 'SUV', code: 'SUV', eyebrow: 'EGO ROAD / SUV', note: '차고가 높아 시야가 넓고 무겁게 달려요.' },
+  convertible: { ko: '오픈카', code: 'CNV', eyebrow: 'EGO ROAD / CONVERTIBLE', note: '지붕을 연 2+2 스포츠 컨버터블이에요.' },
+  drift: { ko: '드리프트 튜닝카', code: 'DFT', eyebrow: 'EGO ROAD / DRIFT', note: '오픈카 기반 튜닝카. Space로 드리프트를 시작하고 가속과 반대 조향으로 미끄러짐을 조절해요.' },
+  coupe: { ko: '쿠페', code: 'CPE', eyebrow: 'EGO ROAD / FOUR-DOOR COUPE', note: '유려한 지붕선을 지닌 4도어 쿠페예요.' },
+  supercar: { ko: '슈퍼카', code: 'SUP', eyebrow: 'EGO ROAD / SUPERCAR', note: '낮고 넓은 2인승 슈퍼카예요.' },
+  electric: { ko: '전기차', code: 'EV', eyebrow: 'EGO ROAD / ELECTRIC', note: '조용한 단일 감속기와 회생 제동을 쓰는 전기 세단이에요.' },
+  formula: { ko: '포뮬러', code: 'F1', eyebrow: 'EGO FORMULA / OPEN WHEEL', note: '300km/h까지 가속하는 현대식 오픈휠 머신이에요. Space로 드리프트해요.' },
+  truck: { ko: '트럭', code: 'TRK', eyebrow: 'EGO ROAD / TRUCK', note: '적재함을 단 캡오버 트럭이에요. 느리고 회전 반경이 커요.' },
+  motorcycle: { ko: '오토바이', code: 'MTC', eyebrow: 'EGO ROAD / MOTORCYCLE', note: '가볍고 빠르지만 접지력이 낮아요.' },
+  tank: { ko: '전차', code: 'TNK', eyebrow: 'EGO ARMOR / TANK', note: '직사포를 쏘는 주력전차예요. 느리지만 단단해요.' },
+  howitzer: { ko: '자주포', code: 'SPG', eyebrow: 'EGO ARMOR / HOWITZER', note: '곡사포로 멀리 있는 목표를 때려요.' },
+  armored: { ko: '장갑차', code: 'APC', eyebrow: 'EGO ARMOR / APC', note: '장전이 빠른 기관포를 단 차륜형이에요.' },
+  aa: { ko: '대공포', code: 'AAA', eyebrow: 'EGO ARMOR / ANTI-AIR', note: '분당 300발을 퍼붓는 대공 자주포예요. 2배에서 8배까지 조준경을 당겨요.' },
 };
 export const VEHICLE_KEYS = Object.keys(VEHICLE_META);
 export const NAME_MAX = 12;

@@ -67,7 +67,7 @@ export default async function handler(req, res) {
   if (!supabase) return res.status(500).json({ error: 'Database not configured' });
 
   const admin = await verifyAdmin(req);
-  if (!admin) return res.status(401).json({ error: '관리자 권한이 없습니다.' });
+  if (!admin) return res.status(401).json({ error: '관리자 권한이 없어요.' });
 
   // GET: 차단 목록 또는 이력
   if (req.method === 'GET') {
@@ -134,7 +134,7 @@ export default async function handler(req, res) {
       }
 
       const resolvedId = await resolveHandleFromZeta(clean);
-      if (!resolvedId) return res.status(404).json({ error: '해당 크리에이터를 찾을 수 없습니다.' });
+      if (!resolvedId) return res.status(404).json({ error: '해당 크리에이터를 찾을 수 없어요.' });
 
       const { error } = await supabase
         .from('account_current')

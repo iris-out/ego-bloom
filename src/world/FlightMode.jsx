@@ -1,3 +1,4 @@
+import { createHudReporter } from './hudReporting.js';
 import { nextCombatLife, consumeCombatHits } from './worldScores.js';
 /** Flight controller only: visual models live in models/.
  * Obstacle dimensions below approximate civic/airport meshes; review them when
@@ -95,7 +96,7 @@ export default function FlightMode({ paused = false, inputBlocked = false, reduc
   // 미사일 포착이다. 사거리 안 적기를 기수에 담고 있으면 진행도가 차고, 다 차면 락온이다.
   // 락온한 채로 쏜 미사일만 유도된다. 판정은 missileLock.js 한 곳이 한다.
   const lock = useRef(createLock());
-  // 1인칭 계기 판독값이다. ref 로 두어 0.15초마다 값만 바꾼다. Cockpit 은 다시 렌더하지
+  // 1인칭 계기 판독값이다. ref 로 두어 매 프레임 값만 바꾼다. Cockpit 은 다시 렌더하지
   // 않고 매 프레임 이 ref 를 스스로 읽는다.
   const cockpitStatusRef=useRef({});
   // 헬기는 고정익과 상태 모양이 같고 물리만 다르다. 카메라, 네트워크, 라벨은 그대로 쓴다.
@@ -119,6 +120,7 @@ export default function FlightMode({ paused = false, inputBlocked = false, reduc
   // 읽으므로 상태로 올리지 않는다.
   const glowRef = useRef({ throttle: 0, phase: 'runway', bay: 0 });
   const pointer = useRef({ id: null, x: 0, y: 0, pitch: 0, yaw: 0 });
+  const reportHud = useMemo(() => createHudReporter(), []);
   const resetNonce = useRef(controlsRef?.current?.resetNonce), lastReport = useRef(-1);
   // size 는 캔버스의 화면 상자다(width, height 와 화면 왼쪽 위에서의 left, top). 캔버스가
   // 헤더 아래에 붙어 화면 전체가 아니므로 화면 고정인 조준선은 이 오프셋까지 알아야 한다.
@@ -222,7 +224,7 @@ export default function FlightMode({ paused = false, inputBlocked = false, reduc
       shake.current = { pitch: 0, shots: 0, rockets: 0, bombs: 0 };
       gunHit.current = null; missileHit.current = null; bombHit.current = null;
       if (state.current.phase === 'airborne') {
-        state.current = { ...state.current, phase: 'crashed', speed: 0, crashElapsed: 0, message: '기종 변경 · 3초 후 새 기체로 탑승합니다' };
+        state.current = { ...state.current, phase: 'crashed', speed: 0, crashElapsed: 0, message: '기종 변경 · 3초 후 새 기체로 탑승해요' };
         controls.throttle = 0;
       }
     }
@@ -232,7 +234,7 @@ export default function FlightMode({ paused = false, inputBlocked = false, reduc
       health.current = consumeCombatHits(health.current, taken, life.current, clock.elapsedTime, state.current.phase === 'crashed' ? undefined : onFatal);
       taken.amount = 0;
       if (health.current.wrecked && state.current.phase !== 'crashed') {
-        state.current = { ...state.current, phase: 'crashed', speed: 0, crashElapsed: 0, message: '피탄 · 3초 후 새 기체로 탑승합니다' };
+        state.current = { ...state.current, phase: 'crashed', speed: 0, crashElapsed: 0, message: '피탄 · 3초 후 새 기체로 탑승해요' };
         controls.throttle = 0;
       }
     }
@@ -347,7 +349,7 @@ export default function FlightMode({ paused = false, inputBlocked = false, reduc
           .map((peer) => ({ x: peer.pose.x, y: peer.pose.y + (peer.pose.key === 'airship' ? 7 : 0), z: peer.pose.z, radius: peer.pose.key === 'airship' ? AIRSHIP.radius : SELF_RADIUS })) || []);
       if (struck) {
         if (Number.isFinite(struck.index) && airCombatRef) downAirTraffic(airCombatRef.current, struck.index, clock.elapsedTime);
-        state.current = { ...next, phase: 'crashed', speed: 0, crashElapsed: 0, message: '공중 충돌 · 3초 후 새 기체로 탑승합니다' };
+        state.current = { ...next, phase: 'crashed', speed: 0, crashElapsed: 0, message: '공중 충돌 · 3초 후 새 기체로 탑승해요' };
         stopSonicBoom();
         controls.throttle = 0;
       }
@@ -448,6 +450,8 @@ export default function FlightMode({ paused = false, inputBlocked = false, reduc
     if (clock.elapsedTime - lastReport.current > 0.15) {
       lastReport.current = clock.elapsedTime;
       onCameraChange?.({ x: next.x, z: next.z });
+    }
+    {
       const report={ ...flightStatus(next), climb: next.climb, armed: !!mounts, autopilot: auto ? autopilot.current.mode : null,
         cannonAmmo: arsenal.current.cannonAmmo, missileAmmo: arsenal.current.missileAmmo,
         bombAmmo: arsenal.current.bombAmmo, bayOpen: arsenal.current.bayOpen > 0.02,
@@ -459,7 +463,7 @@ export default function FlightMode({ paused = false, inputBlocked = false, reduc
         report.impact = hit ? hit.hit : null;
         report.fov = camera.fov; report.zoomed = false;
       }
-      onStatus?.(report);
+      if (reportHud(report, clock.elapsedTime)) onStatus?.(report);
       // Cockpit 은 이 ref 를 매 프레임 스스로 읽으므로 여기서는 값만 바꾼다. 렌더가 돌지 않는다.
       // weather 는 report 자체(HUD 로 나가는 값) 에는 넣지 않고 콕핏이 읽는 복사본에만 더한다.
       if(view==='first')cockpitStatusRef.current={ ...report, weather };

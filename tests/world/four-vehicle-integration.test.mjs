@@ -73,12 +73,12 @@ test('electric wall stops and water entry clear raw propulsion state', () => {
   const home = createCarState(300, 'electric');
   const wall = { x: home.x, z: home.z - .1, width: 50, depth: 1, height: 30 };
   const blocked = stepCar({ ...home, speed: 10 }, {}, .05, 300, [wall], 'electric');
-  assert.equal(blocked.message, '막혔다');
+  assert.equal(blocked.message, '막혔어요');
   assert.equal(blocked.speed, 0);
   assert.deepEqual([blocked.gear, blocked.rpm, blocked.power], ['D', 0, 0]);
   const rearWall = { ...wall, z: home.z + .1 };
   const reverseBlocked = stepCar({ ...home, speed: -10, gear: 'R' }, { reverse: 1 }, .05, 300, [rearWall], 'electric');
-  assert.equal(reverseBlocked.message, '막혔다');
+  assert.equal(reverseBlocked.message, '막혔어요');
   assert.deepEqual([reverseBlocked.gear, reverseBlocked.rpm, reverseBlocked.power], ['R', 0, 0]);
   const water = stepCar({ ...home, z: -330, speed: 60 }, { throttle: 1 }, .05, 300, [], 'electric');
   assert.equal(water.phase, 'sinking');

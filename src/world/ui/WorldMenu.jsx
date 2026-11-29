@@ -18,15 +18,15 @@ export default function WorldMenu({ session, count, season, settings, sceneState
   const search = useRef(null);
   const pending = sceneState === 'loading' || sceneState === 'preparing';
   const sceneCopy = sceneState === 'scene-error'
-    ? ['CITY / RENDERING', '3D 화면을 열지 못했습니다.', '낮은 그래픽 품질로 다시 시도하거나 새로고침해 주세요.']
+    ? ['CITY / RENDERING', '3D 화면을 열지 못했어요.', '낮은 그래픽 품질로 다시 시도하거나 새로고침해 주세요.']
     : sceneState === 'loading'
-    ? ['CITY / CONNECTING', '도시와 제작자를 연결하고 있습니다.', '잠시 후 이곳에서 탐험을 시작할 수 있습니다.']
+    ? ['CITY / CONNECTING', '도시와 제작자를 연결하고 있어요.', '잠시 후 이곳에서 탐험을 시작할 수 있어요.']
     : sceneState === 'preparing'
-      ? ['CITY / PREPARING', '도시 장면을 준비하고 있습니다.', '건물과 거리를 화면에 배치하는 중입니다.']
+      ? ['CITY / PREPARING', '도시 장면을 준비하고 있어요.', '건물과 거리를 화면에 배치하는 중이에요.']
       : sceneState === 'error'
-        ? ['CITY / CONNECTION', '도시에 연결하지 못했습니다.', '연결 상태를 확인한 뒤 다시 시도해 주세요.']
+        ? ['CITY / CONNECTION', '도시에 연결하지 못했어요.', '연결 상태를 확인한 뒤 다시 시도해 주세요.']
         : sceneState === 'empty'
-          ? ['CITY / WAITING', '첫 번째 제작자를 기다리고 있습니다.', '건물 컬렉션에서 도시의 모습을 먼저 둘러볼 수 있습니다.']
+          ? ['CITY / WAITING', '첫 번째 제작자를 기다리고 있어요.', '건물 컬렉션에서 도시의 모습을 먼저 둘러볼 수 있어요.']
           : null;
   useEffect(() => {
     const previous = document.activeElement;
@@ -55,9 +55,9 @@ export default function WorldMenu({ session, count, season, settings, sceneState
           </label>
           <div className="world-menu-result-heading"><span>{query ? '검색 결과' : '도시의 제작자'}</span><span>{discoverCount.toLocaleString('ko-KR')}명</span></div>
           <div className="world-menu-results" aria-label="제작자 탐색 결과" aria-live="polite">
-            {discoverStatus === 'loading' && <p role="status">제작자를 불러오는 중입니다…</p>}
-            {discoverStatus === 'error' && <div className="world-menu-results-error" role="alert"><p>제작자 목록을 불러오지 못했습니다.</p><button onClick={onRetry}>다시 시도</button></div>}
-            {discoverStatus !== 'loading' && discoverStatus !== 'error' && discoverResults.length === 0 && <p>{query ? '일치하는 닉네임이 없습니다.' : '아직 등록된 제작자가 없습니다.'}</p>}
+            {discoverStatus === 'loading' && <p role="status">제작자를 불러오는 중이에요…</p>}
+            {discoverStatus === 'error' && <div className="world-menu-results-error" role="alert"><p>제작자 목록을 불러오지 못했어요.</p><button onClick={onRetry}>다시 시도</button></div>}
+            {discoverStatus !== 'loading' && discoverStatus !== 'error' && discoverResults.length === 0 && <p>{query ? '일치하는 닉네임이 없어요.' : '아직 등록된 제작자가 없어요.'}</p>}
             {discoverStatus !== 'loading' && discoverResults.slice(0, 8).map(building => {
               const tier = CREATOR_TIERS.find(item => item.key === String(building.tier_name || '').toLowerCase()) || CREATOR_TIERS[0];
               return <button className="world-menu-result" key={building.id} onClick={() => onExploreCreator?.(building)}>
@@ -68,7 +68,7 @@ export default function WorldMenu({ session, count, season, settings, sceneState
               </button>;
             })}
           </div>
-          <p className="world-menu-explorer-hint">제작자를 선택하면 도시에서 건물 위치를 보여줍니다.</p>
+          <p className="world-menu-explorer-hint">제작자를 선택하면 도시에서 건물 위치를 보여 줘요.</p>
         </div> : <>
         {session && <p className="world-menu-kicker">{session === 'single' ? 'SINGLE PLAYER / PAUSED' : 'MULTIPLAYER / LIVE'}</p>}
         <h1 id="world-menu-title">에고 <br/><em>시티</em></h1>
@@ -87,16 +87,16 @@ export default function WorldMenu({ session, count, season, settings, sceneState
         <button className="world-menu-home" onClick={onHome}>← EGO Bloom으로</button>
         </>}
       </div>
-      {page==='discover' ? <div className="world-menu-discover-note"><span className="world-menu-coordinate">A CITY MADE BY CREATORS</span><span className="world-menu-rule"/><strong>닉네임을 찾고<br/>도시를 둘러보세요.</strong><p>{discoverCount.toLocaleString('ko-KR')}명의 제작자가 각자의 건물로 도시를 채웁니다. 결과를 누르면 해당 위치로 이동합니다.</p></div>
+      {page==='discover' ? <div className="world-menu-discover-note"><span className="world-menu-coordinate">A CITY MADE BY CREATORS</span><span className="world-menu-rule"/><strong>닉네임을 찾고<br/>도시를 둘러보세요.</strong><p>{discoverCount.toLocaleString('ko-KR')}명의 제작자가 각자의 건물로 도시를 채워요. 결과를 누르면 해당 위치로 이동해요.</p></div>
         : page==='main' ? sceneCopy && <div className="world-menu-scene-note" role={pending ? 'status' : undefined}><span className="world-menu-coordinate">{sceneCopy[0]}</span><span className="world-menu-rule"/><strong>{sceneCopy[1]}</strong><p>{sceneCopy[2]}</p>
         {(sceneState === 'error' || sceneState === 'scene-error') && onRetry && <button className="world-menu-scene-action" onClick={onRetry}>{sceneState === 'scene-error' ? '낮은 품질로 다시 시도' : '다시 시도'}</button>}
         {sceneState === 'scene-error' && onReload && <button className="world-menu-scene-action" onClick={onReload}>새로고침</button>}
         {sceneState === 'empty' && onGallery && <button className="world-menu-scene-action" onClick={onGallery}>건물 컬렉션 둘러보기</button>}
       </div>
         : <div className="world-menu-detail"><div className="world-menu-detail-head"><span>{page==='settings'?'SETTINGS / 나의 플레이':'CREDITS / 함께 만든 도구'}</span><button onClick={()=>setPage('main')} aria-label="메뉴 세부 화면 닫기">×</button></div>
-          {page==='settings'?settings:<div className="world-menu-credits"><h2>에고 시티</h2><p>EGO Bloom 프로젝트의 절차적 도시·차량 모델과 WebAudio 합성 음향을 사용합니다. 도시의 제작자 정보는 EGO Bloom 데이터에서 불러옵니다.</p><h3>오픈소스</h3>{SOURCES.map(([name,url,detail])=><a key={name} href={url} target="_blank" rel="noreferrer"><strong>{name}</strong><span>{detail} ↗</span></a>)}<p>각 프로젝트의 라이선스 및 기여자 정보는 원본 저장소에서 확인할 수 있습니다.</p></div>}
+          {page==='settings'?settings:<div className="world-menu-credits"><h2>에고 시티</h2><p>EGO Bloom 프로젝트의 절차적 도시·차량 모델과 WebAudio 합성 음향을 사용해요. 도시의 제작자 정보는 EGO Bloom 데이터에서 불러와요.</p><h3>오픈소스</h3>{SOURCES.map(([name,url,detail])=><a key={name} href={url} target="_blank" rel="noreferrer"><strong>{name}</strong><span>{detail} ↗</span></a>)}<p>각 프로젝트의 라이선스 및 기여자 정보는 원본 저장소에서 확인할 수 있습니다.</p></div>}
         </div>}
     </div>
-    <footer className="world-menu-footer"><span><i/>{pending ? '도시 연결 중' : sceneState === 'scene-error' ? '3D 화면을 확인해 주세요' : sceneState === 'error' ? '도시 연결에 문제가 있습니다' : `${count.toLocaleString('ko-KR')}명의 제작자가 만드는 도시`}</span><span>KST {season.dateKey} · {season.label}</span></footer>
+    <footer className="world-menu-footer"><span><i/>{pending ? '도시 연결 중' : sceneState === 'scene-error' ? '3D 화면을 확인해 주세요' : sceneState === 'error' ? '도시 연결에 문제가 있어요' : `${count.toLocaleString('ko-KR')}명의 제작자가 만드는 도시`}</span><span>KST {season.dateKey} · {season.label}</span></footer>
   </section>;
 }

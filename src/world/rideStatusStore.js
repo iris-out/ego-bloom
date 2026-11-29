@@ -1,9 +1,7 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 
-/** 탈것 상태를 React state 밖에 둔 외부 store 다. FlightMode, CarMode, WalkMode 가
- * 0.12~0.15초마다 부르는 onStatus 콜백이 여기로 모인다. WorldPage 가 이 값을 state 로 들면
- * 도시 전체 R3F 트리가 같은 주기로 재조정되므로, HUD 만 useSyncExternalStore 로 구독한다.
- * throttle 도 별도 state 가 아니라 status.throttle 에서 선택자로 뽑아 쓴다. */
+/** HUD만 상태를 구독한다. 연속 계기는 목표 40Hz, 조작과 전투 사건은 다음 물리 프레임에
+ * 전달한다. 페이지 state로 옮기면 도시 전체가 같은 주기로 다시 렌더된다. */
 
 let status = {};
 const listeners = new Set();

@@ -70,7 +70,7 @@ export default function RidePicker({ group, onGroup, selected, onSelect, onLaunc
           <div className="wui-picker-detail-name"><span>{ride.code}</span><h3>{ride.ko}</h3></div>
           <p className="wui-ride-note">{ride.note}</p>
           <Bars bars={ride.bars} />
-        </> : <div className="wui-picker-empty"><span aria-hidden="true">+</span><p>{active.ko}를 선택하면<br />상세 정보가 표시됩니다.</p></div>}
+        </> : <div className="wui-picker-empty"><span aria-hidden="true">+</span><p>{active.ko}를 선택하면<br />상세 정보가 표시돼요.</p></div>}
       </div>
     </div>
 

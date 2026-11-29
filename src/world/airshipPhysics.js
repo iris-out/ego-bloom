@@ -21,7 +21,7 @@ function collision(from,to,buildings) {
   for (const p of HULL) if (hitsAnyBuilding(point(from,p),point(to,p),buildings,null,{margin:0,roofMargin:0,radius:p[3]})) return true;
   return false;
 }
-const crash = state => ({...state,phase:'crashed',speed:0,vx:0,vy:0,vz:0,climb:0,throttle:0,crashElapsed:0,message:'충돌 · 3초 후 계류장으로 돌아갑니다'});
+const crash = state => ({...state,phase:'crashed',speed:0,vx:0,vy:0,vz:0,climb:0,throttle:0,crashElapsed:0,message:'충돌 · 3초 후 계류장으로 돌아가요'});
 
 /** Throttle drives horizontal propellers; pitch commands vertical speed.
  * Neutral lift automatically balances buoyancy, so releasing W/S holds altitude. */
@@ -49,7 +49,7 @@ export function stepAirship(previous, input = {}, delta = 0, extent = 180, build
     const gain=1-Math.exp(-dt);
     state.vx+=(-state.x/Math.max(1,radius)*AIRSHIP.maxSpeed-state.vx)*gain;
     state.vz+=(-state.z/Math.max(1,radius)*AIRSHIP.maxSpeed-state.vz)*gain;
-    state.message='비행 구역 이탈 · 자동으로 도시 안쪽으로 돌아갑니다';
+    state.message='비행 구역 이탈 · 자동으로 도시 안쪽으로 돌아가요';
   } else state.message='';
   // Grounded airships stay moored until lift is commanded.
   if(state.phase==='runway' && lift<=0) state.vx=state.vz=0;

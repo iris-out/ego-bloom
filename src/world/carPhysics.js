@@ -214,7 +214,7 @@ export function stepCar(previous, input = {}, delta = 0, extent = 180, buildings
     state.pitchDown = Math.min(0.5, state.sinkElapsed * 0.5);
     state.x -= Math.sin(state.heading) * state.speed * dt;
     state.z -= Math.cos(state.heading) * state.speed * dt;
-    state.message = '물에 빠졌다 · 잠시 후 출발 지점으로 돌아갑니다';
+    state.message = '물에 빠졌어요 · 잠시 후 출발 지점으로 돌아가요';
     return state;
   }
   if (state.phase === 'crashed') {
@@ -223,7 +223,7 @@ export function stepCar(previous, input = {}, delta = 0, extent = 180, buildings
     delete state.rpmShiftFrom;
     state.crashElapsed = (state.crashElapsed || 0) + Math.max(0, finite(delta));
     if (state.crashElapsed >= 3 - 1e-9) return createCarState(extent, kind);
-    state.message = `충돌 · ${Math.ceil(3 - state.crashElapsed)}초 후 출발 지점으로 돌아갑니다`;
+    state.message = `충돌 · ${Math.ceil(3 - state.crashElapsed)}초 후 출발 지점으로 돌아가요`;
     return state;
   }
   const spec = vehicleSpec(kind);
@@ -318,7 +318,7 @@ export function stepCar(previous, input = {}, delta = 0, extent = 180, buildings
     const slid = slideAlongWall(from, to, buildings);
     if (slid) {
       state.x = slid.x; state.z = slid.z; state.speed *= SCRAPE;
-      if (state.message === '막혔다') state.message = '';
+      if (state.message === '막혔어요') state.message = '';
     } else {
       state.x = from.x; state.y = from.y; state.z = from.z; state.speed = 0;
       state.gear = spec.powertrain === 'electric' ? (state.gear === 'R' ? 'R' : 'D') : 1;
@@ -326,10 +326,10 @@ export function stepCar(previous, input = {}, delta = 0, extent = 180, buildings
       delete state.rpmShiftElapsed;
       delete state.rpmShiftFrom;
       state.power = 0;
-      state.message = '막혔다';
+      state.message = '막혔어요';
       return state;
     }
-  } else if (state.message === '막혔다') state.message = '';
+  } else if (state.message === '막혔어요') state.message = '';
   const struck = traffic.filter((other) => Math.abs(state.y-finite(other.y,CAR_GROUND))<2 && hitsVehicle(from, to, other));
   state.bumped = false;
   if (struck.length) {
@@ -356,7 +356,7 @@ export function stepCar(previous, input = {}, delta = 0, extent = 180, buildings
     return { ...state, phase: 'sinking', sinkElapsed: 0, throttle: 0, steer: 0, lean: 0,
       gear: spec.powertrain === 'electric' ? (state.gear === 'R' ? 'R' : 'D') : 1,
       rpm: spec.powertrain === 'electric' ? 0 : IDLE_RPM, power: 0,
-      message: '물에 빠졌다 · 잠시 후 출발 지점으로 돌아갑니다' };
+      message: '물에 빠졌어요 · 잠시 후 출발 지점으로 돌아가요' };
   }
   return state;
 }

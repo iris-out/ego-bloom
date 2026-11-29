@@ -202,7 +202,7 @@ test('차에 치이면 체력이 깎이고 쓰러지면 출발 지점으로 돌�
   let down = { ...home, hp: 12 };
   for (let i = 0; i < 30; i++) down = stepWalk(down, { threats: [car] }, 1 / 60, EXTENT);
   assert.equal(down.phase, 'down');
-  assert.match(down.message, /쓰러졌다/);
+  assert.match(down.message, /쓰러졌어요/);
   for (let i = 0; i < 60 * 4; i++) down = stepWalk(down, {}, 1 / 60, EXTENT);
   assert.equal(down.phase, 'walk');
   assert.equal(down.hp, MAX_HP);

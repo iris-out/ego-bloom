@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { MAX_RPM, REDLINE_RPM, gaugeTicks, needleAngle, tachometer } from '../carGauges.js';
 
 const point = (angle, radius) => {
@@ -9,6 +10,21 @@ function arc(from, to, radius = 101) {
   const start = point(from, radius), end = point(to, radius);
   return `M${start.x},${start.y} A${radius},${radius} 0 ${to - from > 180 ? 1 : 0} 1 ${end.x},${end.y}`;
 }
+
+const GaugeFace = memo(function GaugeFace({ electric, dialMaxRpm, redlineRpm }) {
+  const ticks = gaugeTicks(electric ? 100 : dialMaxRpm, electric ? 5 : Math.round(dialMaxRpm / 1000) + 1);
+  return <>
+      <path className="wui-dial-track" d={arc(-215, 35)} />
+      {!electric && <path className="wui-dial-redline" d={arc(needleAngle(redlineRpm, dialMaxRpm), 35)} />}
+      {ticks.map((tick, index) => {
+        const start = point(tick.angle, 90), end = point(tick.angle, 99), label = point(tick.angle, 73);
+        return <g key={index} data-redline={!electric && tick.value >= redlineRpm}>
+          <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
+          <text x={label.x} y={label.y + 4} textAnchor="middle">{electric ? ['-100', '-50', '0', '50', '100'][index] : Math.round(tick.value / 1000)}</text>
+        </g>;
+      })}
+  </>;
+});
 
 /** Third-person drive readout. RPM and gear come from physics when available. */
 export default function CarGauges({ status = {} }) {
@@ -23,21 +39,11 @@ export default function CarGauges({ status = {} }) {
   const electric = status.powertrain === 'electric';
   const power = Math.max(-1, Math.min(1, Number(status.power) || 0));
   const needle = needleAngle(electric ? (power + 1) / 2 : rpm, electric ? 1 : dialMaxRpm);
-  const tip = point(needle, 96), tail = point(needle, 77);
-  const ticks = gaugeTicks(electric ? 100 : dialMaxRpm, electric ? 5 : Math.round(dialMaxRpm / 1000) + 1);
 
   return <section className="wui-gauges" aria-label="주행 계기" data-electric={electric} data-braking={!!status.braking}>
     <svg className="wui-drive-dial" viewBox="0 0 240 230" aria-hidden="true">
-      <path className="wui-dial-track" d={arc(-215, 35)} />
-      {!electric && <path className="wui-dial-redline" d={arc(needleAngle(redlineRpm, dialMaxRpm), 35)} />}
-      {ticks.map((tick, index) => {
-        const start = point(tick.angle, 90), end = point(tick.angle, 99), label = point(tick.angle, 73);
-        return <g key={index} data-redline={!electric && tick.value >= redlineRpm}>
-          <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
-          <text x={label.x} y={label.y + 4} textAnchor="middle">{electric ? ['-100', '-50', '0', '50', '100'][index] : Math.round(tick.value / 1000)}</text>
-        </g>;
-      })}
-      <line className="wui-dial-needle" x1={tail.x} y1={tail.y} x2={tip.x} y2={tip.y} />
+      <GaugeFace electric={electric} dialMaxRpm={dialMaxRpm} redlineRpm={redlineRpm} />
+      <line className="wui-dial-needle" x1="197" y1="118" x2="216" y2="118" style={{ transform: `rotate(${needle}deg)`, transformOrigin: '120px 118px' }} />
     </svg>
     <span className="wui-drive-state">{status.braking ? 'BRAKE' : status.drift ? 'DRIFT' : electric ? 'ELECTRIC' : 'RPM ×1000'}</span>
       <div className="wui-drive-speed" role="meter" aria-label="속도" aria-valuemin={0}

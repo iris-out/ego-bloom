@@ -1,3 +1,4 @@
+import { createHudReporter } from './hudReporting.js';
 /** 1인칭 도보 모드. 조작과 카메라만 맡고 이동과 사격 규칙은 walkPhysics.js 가 계산한다.
  * 사람 모델이 없으므로 사람은 쏘지 못한다. 목표는 도시를 도는 AI 차량뿐이다.
  * 좌클릭이 사격, 우클릭이 정조준이다. 정조준은 화각을 당기고 산포와 반동을 줄인다.
@@ -62,6 +63,7 @@ export default function WalkMode({ paused = false, inputBlocked = false, extent,
   const state = useRef(createWalkState(extent)), keys = useRef(new Set());
   const shots = useRef([]), nextId = useRef(1);
   const firing = useRef(false), aiming = useRef(false), look = useRef({ yaw: 0, pitch: 0 });
+  const reportHud = useMemo(() => createHudReporter(), []);
   const resetNonce = useRef(undefined), reloadNonce = useRef(undefined), lastReport = useRef(-1);
   const kills = useRef(0), lastKill = useRef('');
   const torchLight = useRef();
@@ -271,8 +273,10 @@ export default function WalkMode({ paused = false, inputBlocked = false, extent,
       lastReport.current = clock.elapsedTime;
       onCameraChange?.({ x: aimed.x, z: aimed.z });
       onPose?.({ x: aimed.x, y: aimed.y || 0, z: aimed.z, heading: aimed.heading || 0, pitch: aimed.pitch || 0, roll: 0, phase: aimed.phase, kind: 'walk', key: 'walk' });
+    }
+    {
       const pouch = aimed.ammo[aimed.weapon];
-      onStatus?.({
+      const report = {
         weapon: aimed.weapon, mag: pouch.mag, reserve: pouch.reserve,
         reloading: aimed.reloading > 0, reloadAt: reloadProgress(aimed),
         spread: crosshairSpread(aimed), aiming: aimed.aiming, canAim: canAim(aimed.weapon),
@@ -280,7 +284,8 @@ export default function WalkMode({ paused = false, inputBlocked = false, extent,
         stamina: aimed.stamina, lean: aimed.lean, torch: aimed.torch, airborne: aimed.airborne,
         kills: kills.current, killLabel: lastKill.current,
         recoil: aimed.recoil, phase: aimed.phase, message: aimed.message, running: aimed.running,
-      });
+      };
+      if (reportHud(report, clock.elapsedTime)) onStatus?.(report);
       // 저격 조준경을 쓰는 동안은 총기 뷰모델을 숨긴다. 2D 조준경과 3D 총구 렌즈가
       // 동시에 보이면 조준점이 두 개로 갈라진다. weapon/torch/scoped 만 어떤 가지를
       // 그릴지 바꾸므로, 이 셋이 실제로 바뀔 때만 다시 렌더한다.

@@ -54,7 +54,7 @@ function BadgeChips({ badges, limit = BADGE_PREVIEW_COUNT }) {
     <div className="flex flex-wrap gap-2">
       {badges.slice(0, limit).map((b) => (
         <span key={b.id} className="eb-chip inline-flex items-center gap-1.5">
-          <span style={{ fontSize: 14 }} aria-hidden="true">{b.emoji}</span>
+          <span style={{ fontSize: 15 }} aria-hidden="true">{b.emoji}</span>
           {b.title}
         </span>
       ))}
@@ -98,7 +98,7 @@ function CardBack({ characters }) {
                 className="eb-row grid items-center gap-2 px-2 py-2"
                 style={{ gridTemplateColumns: '20px auto 1fr auto' }}
               >
-                <span className="t-figure" style={{ fontSize: 13, color: 'var(--fg-3)', textAlign: 'center' }}>
+                <span className="t-figure" style={{ fontSize: 14, color: 'var(--fg-3)', textAlign: 'center' }}>
                   {idx + 1}
                 </span>
                 <CharCard
@@ -119,7 +119,7 @@ function CardBack({ characters }) {
           })
         ) : (
           <p className="t-small text-center py-8" style={{ color: 'var(--fg-3)' }}>
-            캐릭터 정보가 없습니다
+            캐릭터 정보가 없어요
           </p>
         )}
       </div>
@@ -327,7 +327,7 @@ function Slide4({ profile, stats, activityDays, characters, badges }) {
             ))}
           </div>
         ) : (
-          <p className="t-small" style={{ color: 'var(--fg-3)' }}>태그 정보가 없습니다.</p>
+          <p className="t-small" style={{ color: 'var(--fg-3)' }}>태그 정보가 없어요.</p>
         )}
       </div>
 

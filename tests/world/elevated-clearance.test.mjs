@@ -53,7 +53,7 @@ test('구조물에 부딪히면 차가 터지지 않고 멈춘다', () => {
   }
   assert.equal(car.speed, 0, '멈춘다');
   assert.equal(car.phase, 'drive', '터지지 않는다');
-  assert.equal(car.message, '막혔다');
+  assert.equal(car.message, '막혔어요');
   assert.ok(car.z > pier.z, '교각을 통과하지 않는다');
 });
 

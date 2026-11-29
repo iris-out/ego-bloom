@@ -28,7 +28,7 @@ export default function FilterDropdown({ sortBy, direction, onChange }) {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="eb-btn eb-btn-secondary !h-9 !px-3 !text-[12px] gap-1.5"
+        className="eb-btn eb-btn-secondary !h-9 !px-3 !text-[13px] gap-1.5"
       >
         <SlidersHorizontal size={13} />
         <span>{sortBy} {direction === '내림차순' ? '↓' : '↑'}</span>

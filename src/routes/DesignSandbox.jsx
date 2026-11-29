@@ -55,7 +55,7 @@ function SandboxContent() {
         <p className="t-h3">h3 카이토</p>
         <p className="t-card-name">card-name 레이니 아스트라</p>
         <p className="t-figure">2,412.7</p>
-        <p className="t-body">body 문단 텍스트가 이렇게 흐른다.</p>
+        <p className="t-body">body 문단 텍스트가 이렇게 흘러요.</p>
         <p className="t-small" style={{ color: 'var(--fg-2)' }}>small 보조 텍스트</p>
         <p className="t-label">LABEL TEXT</p>
       </Section>
@@ -83,7 +83,7 @@ function SandboxContent() {
           모달 열기
         </button>
         <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="모달 예시">
-          <p className="t-body">Esc 나 배경 클릭으로 닫힌다.</p>
+          <p className="t-body">Esc 나 배경 클릭으로 닫혀요.</p>
         </Modal>
       </Section>
 

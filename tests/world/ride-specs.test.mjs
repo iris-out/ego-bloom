@@ -51,7 +51,7 @@ test('포뮬러 선택 카드는 전용 이름과 코드와 최고 속도를 보
   assert.ok(VEHICLE_KEYS.includes('formula'));
   assert.deepEqual(VEHICLE_META.formula, {
     ko: '포뮬러', code: 'F1', eyebrow: 'EGO FORMULA / OPEN WHEEL',
-    note: '300km/h까지 가속하는 현대식 오픈휠 머신이다. Space로 드리프트한다.',
+    note: '300km/h까지 가속하는 현대식 오픈휠 머신이에요. Space로 드리프트해요.',
   });
   const formula = rideOf('car', 'formula');
   assert.equal(formula.ko, '포뮬러');

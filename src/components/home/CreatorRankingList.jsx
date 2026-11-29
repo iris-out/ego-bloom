@@ -36,7 +36,7 @@ function deriveTierMeta(creator) {
 
 function creatorStats(creator) {
   return [
-    { label: '대화', value: creator.plot_interaction_count ?? 0 },
+    { label: '대화량', value: creator.plot_interaction_count ?? 0 },
     { label: '팔로워', value: creator.follower_count ?? 0 },
   ];
 }
@@ -85,13 +85,16 @@ function CreatorRow({ creator, globalRank, onClick }) {
       </div>
 
       <div className="shrink-0 text-right" style={{ width: 88 }}>
+        <p className="t-label" style={{ color: 'var(--fg-2)' }}>ELO</p>
         <span className="t-figure">{formatEloScore(creator.elo_score)}</span>
       </div>
 
       <div className="hidden md:block shrink-0 text-right" style={{ width: 64 }}>
+        <p className="t-label" style={{ color: 'var(--fg-2)' }}>대화량</p>
         <Num value={creator.plot_interaction_count ?? 0} size="body" />
       </div>
       <div className="hidden md:block shrink-0 text-right" style={{ width: 64 }}>
+        <p className="t-label" style={{ color: 'var(--fg-2)' }}>팔로워</p>
         <Num value={creator.follower_count ?? 0} size="body" />
       </div>
     </button>
@@ -140,8 +143,8 @@ export default function CreatorRankingList() {
     );
   }
 
-  if (error) return <div className="eb-panel p-6 t-body" role="status">제작자 랭킹을 불러오지 못했다. <button className="eb-btn eb-btn-secondary" onClick={() => location.reload()}>다시 불러오기</button></div>;
-  if (!creators.length) return <p className="t-body py-6">아직 등록된 제작자 랭킹이 없다.</p>;
+  if (error) return <div className="eb-panel p-6 t-body" role="status">제작자 랭킹을 불러오지 못했어요. <button className="eb-btn eb-btn-secondary" onClick={() => location.reload()}>다시 불러오기</button></div>;
+  if (!creators.length) return <p className="t-body py-6">아직 등록된 제작자 랭킹이 없어요.</p>;
 
   const pageCreators = creators.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
   const globalOffset = page * PAGE_SIZE;
@@ -172,17 +175,19 @@ export default function CreatorRankingList() {
         </span>
       </div>
 
-      {showPodium && <Podium creators={podiumCreators} onSelect={goToProfile} />}
+      <div key={page} className="eb-page-enter flex flex-col gap-4">
+        {showPodium && <Podium creators={podiumCreators} onSelect={goToProfile} />}
 
-      <div className="eb-panel overflow-hidden">
-        {listCreators.map((creator, i) => (
-          <CreatorRow
-            key={creator.id}
-            creator={creator}
-            globalRank={listStartRank + i}
-            onClick={() => goToProfile(creator.handle || creator.id)}
-          />
-        ))}
+        <div className="eb-panel overflow-hidden">
+          {listCreators.map((creator, i) => (
+            <CreatorRow
+              key={creator.id}
+              creator={creator}
+              globalRank={listStartRank + i}
+              onClick={() => goToProfile(creator.handle || creator.id)}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

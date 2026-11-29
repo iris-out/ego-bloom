@@ -231,7 +231,7 @@ export function stepWalk(previous, input = {}, delta = 0, extent = 180, building
     state.drownElapsed = (state.drownElapsed || 0) + Math.max(0, finite(delta));
     if (state.drownElapsed >= DOWN_TIME - 1e-9) return createWalkState(extent);
     state.y = drowned ? Math.max(-2.4, EYE_HEIGHT - state.drownElapsed * 1.4) : Math.max(0.45, EYE_HEIGHT - state.drownElapsed * 2.2);
-    state.message = drowned ? '물에 빠졌다 · 잠시 후 출발 지점으로 돌아갑니다' : '쓰러졌다 · 잠시 후 출발 지점으로 돌아갑니다';
+    state.message = drowned ? '물에 빠졌어요 · 잠시 후 출발 지점으로 돌아가요' : '쓰러졌어요 · 잠시 후 출발 지점으로 돌아가요';
     return state;
   }
 
@@ -316,7 +316,7 @@ export function stepWalk(previous, input = {}, delta = 0, extent = 180, building
   const wet = walkInWater(state.x, state.z, extent);
   const supportedAboveWater = floor && state.y - EYE_HEIGHT >= floor.top - 1e-6;
   if (wet && !supportedAboveWater) {
-    return { ...state, phase: 'drowned', drownElapsed: 0, message: '물에 빠졌다 · 잠시 후 출발 지점으로 돌아갑니다' };
+    return { ...state, phase: 'drowned', drownElapsed: 0, message: '물에 빠졌어요 · 잠시 후 출발 지점으로 돌아가요' };
   }
 
   const car = runOver(state, Array.isArray(input.threats) ? input.threats : []);
@@ -329,15 +329,15 @@ export function stepWalk(previous, input = {}, delta = 0, extent = 180, building
     state.hurt = 1;
     // 맞은 방향은 화면 표시에만 쓴다. 시선 기준 각이라 0 이 정면, 양수가 오른쪽이다.
     state.hurtFrom = bearing(state.heading, car.x - state.x, car.z - state.z);
-    state.message = '차에 치였다';
-    if (state.hp <= 0) return { ...state, phase: 'down', drownElapsed: 0, message: '쓰러졌다 · 잠시 후 출발 지점으로 돌아갑니다' };
+    state.message = '차에 치였어요';
+    if (state.hp <= 0) return { ...state, phase: 'down', drownElapsed: 0, message: '쓰러졌어요 · 잠시 후 출발 지점으로 돌아가요' };
   } else {
     state.struck = false;
     state.regenDelay = Math.max(0, finite(state.regenDelay) - dt);
     if (state.regenDelay === 0 && state.hp < state.maxHp) {
       state.hp = Math.min(finite(state.maxHp, MAX_HP), finite(state.hp, MAX_HP) + finite(state.maxHp, MAX_HP) * REGEN_RATE * dt);
     }
-    if (state.message === '차에 치였다') state.message = '';
+    if (state.message === '차에 치였어요') state.message = '';
   }
 
   state.cooldown = Math.max(0, finite(state.cooldown) - dt);

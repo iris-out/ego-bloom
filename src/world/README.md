@@ -48,7 +48,7 @@
 | `mirrorSchedule.js` | 거울 패스와 그림자 caster 재구성을 다른 프레임에 둔다 | `worldFrame` 이 시각당 한 번 오르는 공용 번호를 준다. 두 판정이 같은 프레임에 겹치지 않는 것을 테스트가 묶는다 |
 | `cityLod.js` | 거울 패스 동안 도시 상세 단계를 통째로 내린다 | `CityTiles` 하나가 등록하고 `Mirrors` 가 패스 앞뒤로 부른다. 패스가 끝나면 반드시 null 로 푼다 |
 | `labelCandidates.js` | 제작자 라벨 후보 선정의 순수 함수 | 거리, 화면 밖, 가림, 상한, 선택 우선 규칙이 모두 여기 있다. `NearbyCreators` 는 좌표 변환만 넘긴다 |
-| `rideStatusStore.js` | 탈것 상태를 React state 밖에 두는 외부 store | HUD 만 구독한다. 이 값을 페이지 state 로 들면 도시 전체가 초당 여덟 번 재조정된다 |
+| `rideStatusStore.js` / `hudReporting.js` | HUD 외부 store와 보고 주기 | 연속 값은 목표 40Hz, 조작과 전투 사건은 다음 물리 프레임에 전달한다. 같은 값은 다시 알리지 않는다. 지도와 네트워크 주기는 별도로 유지한다 |
 | `FlightMode.jsx` / `flightPhysics.js` | 로컬 조작·카메라·폭발 / 순수 비행 물리 | 모델 수정과 분리. 항력은 속도 제곱, 양력은 실속 속도 33 기준, 선회율은 속도에 반비례한다. 받음각이 `STALL_AOA` 0.36 을 넘으면 실속이고 기수각은 ±1.15 까지 꺾인다 |
 | `RemoteActors.jsx` / `multiplayer.js` | 상대 항공기와 차량 보간, 통신과 접속 상태 | 동일한 `PlaneModel`, `VehicleModel` 사용, 상대끼리 물리 충돌 없음. 포즈는 50ms 마다 보내며 비행 속도도 검증해 전달한다. 상대 차량은 `wheelsRef` 없이 prop 으로만 받는다 |
 | `RemoteCombat.jsx` / `remoteCombat.js` | 상대 발사의 예광과 폭발 렌더, 순수 탄도와 피탄 판정 | 누적 발사 수와 비행 속도로 탄도를 다시 계산한다. 피해 판정은 맞는 쪽이 하며, 공중 표적은 상대 이동을 포함한 선분으로 검사한다 |

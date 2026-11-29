@@ -128,7 +128,7 @@ function MenuRow(props) {
 
 function BellList({ banners, onNavigate }) {
   if (banners.length === 0) {
-    return <div className="px-3.5 py-6 text-center t-small" style={{ color: 'var(--fg-3)' }}>새 공지가 없습니다.</div>;
+    return <div className="px-3.5 py-6 text-center t-small" style={{ color: 'var(--fg-3)' }}>새 공지가 없어요.</div>;
   }
   return (
     <div className="max-h-80 overflow-y-auto py-1">
@@ -171,7 +171,7 @@ export default function HomePage() {
     setMenuOpen(false);
     const success = await triggerInstall();
     if (!success && !canInstallApp) {
-      alert('이 브라우저에서는 바로 설치가 지원되지 않습니다.\n\nSafari의 경우: 하단 [공유] 버튼 -> [홈 화면에 추가]\nChrome(모바일)의 경우: 우상단 메뉴 -> [앱 설치] 또는 [홈 화면에 추가]를 눌러주세요.');
+      alert('이 브라우저에서는 바로 설치를 지원하지 않아요.\n\nSafari의 경우: 하단 [공유] 버튼 -> [홈 화면에 추가]\nChrome(모바일)의 경우: 우상단 메뉴 -> [앱 설치] 또는 [홈 화면에 추가]를 눌러주세요.');
     }
   };
 
@@ -264,7 +264,8 @@ export default function HomePage() {
         <div className="w-full sm:max-w-md mb-4">
           <SearchPill allowed={hasAgreedToWarning} onRequestAgreement={openWarningModal} />
         </div>
-        {activeTab !== 0 && <div className="page-intro"><h1>{TABS[activeTab].label}</h1><p>{['', '지금 주목받는 캐릭터와 순위 변화를 살펴본다.', '제작자의 공개 지표와 ELO를 함께 읽는다.', '어떤 이야기가 사랑받고 있는지 살펴본다.', '관심 있는 제작자의 다음 기록을 이어서 본다.'][activeTab]}</p></div>}
+        <div key={activeTab} className="eb-page-enter flex-1 flex flex-col">
+        {activeTab !== 0 && <div className="page-intro"><h1>{TABS[activeTab].label}</h1><p>{['', '지금 주목받는 캐릭터와 순위 변화를 살펴봐요.', '제작자의 공개 지표와 ELO를 함께 읽어요.', '어떤 이야기가 사랑받고 있는지 살펴봐요.', '관심 있는 제작자의 다음 기록을 이어서 봐요.'][activeTab]}</p></div>}
         {activeTab === 0 && <MainHall rankingData={rankingData} focusTag={focusTag} error={rankingError} onShowRankings={() => setActiveTab(2)} onShowTop={() => setActiveTab(1)} />}
         {activeTab === 1 && <PlotRankingList rankingData={rankingData} />}
         {activeTab === 2 && <div className="flex flex-col gap-4"><MonthlyHallOfFame /><CreatorRankingList /></div>}
@@ -277,6 +278,7 @@ export default function HomePage() {
           />
         )}
         {activeTab === 4 && <FavoritesPanel />}
+        </div>
       </div>
 
       {/* ===== 모바일 하단 내비: 64 + safe area ===== */}
@@ -306,7 +308,7 @@ export default function HomePage() {
               >
                 <Icon size={22} strokeWidth={2} style={{ color: active ? 'var(--accent-ink)' : 'var(--fg-2)' }} />
               </span>
-              <span className="t-label" style={{ fontSize: 10, color: active ? 'var(--accent-ink)' : 'var(--fg-3)' }}>{short}</span>
+              <span className="t-label" style={{ fontSize: 11, color: active ? 'var(--accent-ink)' : 'var(--fg-3)' }}>{short}</span>
             </button>
           );
         })}

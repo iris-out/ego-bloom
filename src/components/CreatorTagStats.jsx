@@ -22,8 +22,8 @@ export default function CreatorTagStats({ characters, tagScores }) {
             ))}
           </tbody>
         </table>
-      ) : <p className="t-small text-fg-2">공개 작품에 집계할 태그가 없다.</p>}
-      {tags.length > 0 && <p className="t-small text-fg-2 mt-2">여러 태그가 붙은 작품은 각 태그에 한 번씩 포함한다.</p>}
+      ) : <p className="t-small text-fg-2">공개 작품에 집계할 태그가 없어요.</p>}
+      {tags.length > 0 && <p className="t-small text-fg-2 mt-2">여러 태그가 붙은 작품은 각 태그에 한 번씩 포함해요.</p>}
       {tags.length > 6 && <button type="button" className="eb-chip mt-2" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? '접기' : `태그 ${tags.length}개 모두 보기`}</button>}
       {unused.length > 0 && (
         <div className="mt-4">

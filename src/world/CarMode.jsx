@@ -1,3 +1,4 @@
+import { createHudReporter } from './hudReporting.js';
 import DriftEffects from './models/DriftEffects.jsx';
 import { wheelFovOffset, cockpitZoomFov, approachFov } from './cockpitZoom.js';
 import { nextCombatLife, consumeCombatHits } from './worldScores.js';
@@ -234,11 +235,12 @@ export default function CarMode({ paused = false, inputBlocked = false, reducedM
   const aim=useRef({yaw:0,pitch:.04}),firing=useRef(false),arsenal=useRef(createGroundArsenal()),destroyed=useRef(new Set());
   // 폭발음을 파괴당 한 번만 낸다. phase 를 바꾸는 경로가 여러 갈래라 값 비교로는 놓친다.
   const boomed=useRef(false);
+  const reportHud = useMemo(() => createHudReporter(), []);
   const resetNonce = useRef(undefined), lastReport = useRef(-1), mounted = useRef(vehicle);
   // 바퀴 조향과 속도다. 차량 모델(civilian, 전투 차량 모두)이 aimRef 와 같은 방식으로
   // 매 프레임 이 ref 를 직접 읽으므로 상태로 올리지 않는다.
   const wheelsRef = useRef({ steer: 0, speed: 0 });
-  // 1인칭 계기 판독값이다. ref 로 두어 0.15초마다 값만 바꾼다. Cockpit 은 다시 렌더하지
+  // 1인칭 계기 판독값이다. ref 로 두어 매 프레임 값만 바꾼다. Cockpit 은 다시 렌더하지
   // 않고 매 프레임 이 ref 를 스스로 읽는다.
   const cockpitStatusRef = useRef({});
   // 고정 조준경과 대공포 배율 조준경 모두 우클릭으로 당겨 본다.
@@ -498,7 +500,7 @@ export default function CarMode({ paused = false, inputBlocked = false, reducedM
       orbit.current = { yaw: 0, pitch: 0 }; head.current = 0; shake.current = { pitch: 0, shots: 0 };
       const home = createCarState(extent, vehicle);
       if (Math.hypot(state.current.x - home.x, state.current.z - home.z) > 40 && state.current.phase !== 'crashed') {
-        state.current = { ...state.current, phase: 'crashed', speed: 0, crashElapsed: 0, message: '차종 변경 · 3초 후 새 차량으로 탑승합니다' };
+        state.current = { ...state.current, phase: 'crashed', speed: 0, crashElapsed: 0, message: '차종 변경 · 3초 후 새 차량으로 탑승해요' };
       }
     }
     // 남이 쏜 포탄의 피해는 RemoteCombat 이 한 방향 대기열에 쌓아 둔다. 여기서 읽고 비운다.
@@ -509,7 +511,7 @@ export default function CarMode({ paused = false, inputBlocked = false, reducedM
       // eslint-disable-next-line react-hooks/immutability -- incomingRef 는 RemoteCombat 과 공유하는 한 방향 대기열이다. 읽은 뒤 비워야 같은 피해가 두 번 들어오지 않는다.
       taken.amount = 0;
       if (health.current.wrecked && state.current.phase !== 'crashed') {
-        state.current = { ...state.current, phase: 'crashed', speed: 0, crashElapsed: 0, message: '차체 파괴 · 3초 후 출발 지점으로 돌아갑니다' };
+        state.current = { ...state.current, phase: 'crashed', speed: 0, crashElapsed: 0, message: '차체 파괴 · 3초 후 출발 지점으로 돌아가요' };
       }
     }
     health.current = repair(health.current, dt, clock.elapsedTime);
@@ -537,7 +539,7 @@ export default function CarMode({ paused = false, inputBlocked = false, reducedM
       if (health.current !== before) playBoom('bump');
       if (health.current.wrecked && next.phase !== 'crashed') {
         next.phase = 'crashed'; next.speed = 0; next.crashElapsed = 0;
-        next.message = '차체 파괴 · 3초 후 출발 지점으로 돌아갑니다';
+        next.message = '차체 파괴 · 3초 후 출발 지점으로 돌아가요';
       }
     }
     if (next.phase === 'crashed' && !boomed.current) { boomed.current = true; playBoom('self'); }
@@ -718,6 +720,8 @@ export default function CarMode({ paused = false, inputBlocked = false, reducedM
     if (clock.elapsedTime - lastReport.current > 0.15) {
       lastReport.current = clock.elapsedTime;
       onCameraChange?.({ x: next.x, z: next.z });
+    }
+    {
       const report = { ...carStatus(next, vehicle), extent, hull: hullRatio(health.current),
         kills: kills.current, killLabel: lastKill.current, airHits: airHits.current, beam };
       // DOM 조준선이 이 값으로 각도를 픽셀로 바꾼다. 필드 이름을 바꾸면 조준선이 어긋난다.
@@ -733,12 +737,10 @@ export default function CarMode({ paused = false, inputBlocked = false, reducedM
         // rpm 은 엔진 회전수라 이름을 나눠 쓰지 않는다. 분당 발사 수는 따로 올린다.
         report.roundsPerMinute = roundsPerMinute(vehicle);
       }
-      onStatus?.(report);
+      if (reportHud(report, clock.elapsedTime)) onStatus?.(report);
       // Cockpit 은 이 ref 를 매 프레임 스스로 읽으므로 여기서는 값만 바꾼다. 렌더가 돌지 않는다.
       cockpitStatusRef.current = { ...report, steer: next.steer, weather };
     }
-    // 실내 바늘은 DOM 보고 주기와 분리해 최신 물리 상태를 읽는다. React 재렌더는 없다.
-    Object.assign(cockpitStatusRef.current, carStatus(next, vehicle), { steer: next.steer, weather });
   });
 
   // 전차, 자주포, 대공포만 바스켓으로 감싼다. 장갑차는 무인 포탑이 아니라 운전석 위 큐폴라에

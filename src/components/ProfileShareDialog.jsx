@@ -28,9 +28,9 @@ export default function ProfileShareDialog({ open, onClose, profile, tierLabel, 
       link.download = `ego-bloom-${profile.username || profile.id}-${metric}.png`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage('이미지를 저장했다.');
+      setMessage('이미지를 저장했어요.');
     } catch {
-      setMessage('이미지를 저장하지 못했다. 다시 시도하면 된다.');
+      setMessage('이미지를 저장하지 못했어요. 다시 시도해 주세요.');
     } finally {
       setSaving(false);
     }
@@ -41,9 +41,9 @@ export default function ProfileShareDialog({ open, onClose, profile, tierLabel, 
       const url = new URL(window.location.href);
       url.hash = '';
       await navigator.clipboard.writeText(url.href);
-      setMessage('프로필 링크를 복사했다.');
+      setMessage('프로필 링크를 복사했어요.');
     } catch {
-      setMessage('링크를 복사하지 못했다. 주소창의 링크를 복사하면 된다.');
+      setMessage('링크를 복사하지 못했어요. 주소창의 링크를 복사해 주세요.');
     }
   };
 

@@ -31,8 +31,8 @@ export default function FavoritesPanel() {
     event.preventDefault();
     const handle = input.trim().replace(/^@/, '');
     if (!handle || loading) return;
-    if (favorites.some(f => f.handle?.toLowerCase() === handle.toLowerCase())) { setError('이미 저장한 제작자다.'); return; }
-    if (favorites.length >= 20) { setError('최대 20명까지 저장한다. 기존 제작자를 제거한 뒤 추가한다.'); return; }
+    if (favorites.some(f => f.handle?.toLowerCase() === handle.toLowerCase())) { setError('이미 저장한 제작자예요.'); return; }
+    if (favorites.length >= 20) { setError('최대 20명까지 저장할 수 있어요. 기존 제작자를 지운 뒤 추가해 주세요.'); return; }
     setLoading(true); setError('');
     try {
       const response = await fetch(`/api/resolve-handle?handle=${encodeURIComponent(handle)}`);
@@ -41,7 +41,7 @@ export default function FavoritesPanel() {
       if (!id) throw new Error();
       addFavorite(id, handle, handle);
       setFavorites(getFavorites()); setInput('');
-    } catch { setError('제작자를 찾지 못했다. 핸들을 확인하고 다시 시도한다.'); }
+    } catch { setError('제작자를 찾지 못했어요. 핸들을 확인하고 다시 시도해 주세요.'); }
     finally { setLoading(false); }
   }
   return <div className="flex flex-col gap-5">
@@ -50,7 +50,7 @@ export default function FavoritesPanel() {
       <button type="submit" disabled={loading || !input.trim()} className="eb-btn eb-btn-secondary">{loading ? <Loader2 size={15} /> : <Plus size={15} />}추가</button>
     </form>
     {error && <p role="alert" className="t-small" style={{ color: 'var(--down)' }}>{error}</p>}
-    {!favorites.length ? <div className="eb-panel p-6"><h2 className="t-h3 mb-2">다음 기록이 궁금한 제작자를 담는다.</h2><p className="t-body mb-4" style={{ color: 'var(--fg-2)' }}>최대 20명을 이 브라우저에 저장한다. 프로필에서 즐겨찾기를 눌러도 추가된다.</p><button className="eb-btn eb-btn-primary" onClick={() => inputRef.current?.focus()}>첫 제작자 추가하기</button></div>
+    {!favorites.length ? <div className="eb-panel p-6"><h2 className="t-h3 mb-2">다음 기록이 궁금한 제작자를 담아 보세요.</h2><p className="t-body mb-4" style={{ color: 'var(--fg-2)' }}>최대 20명을 이 브라우저에 저장해요. 프로필에서 즐겨찾기를 눌러도 추가돼요.</p><button className="eb-btn eb-btn-primary" onClick={() => inputRef.current?.focus()}>첫 제작자 추가하기</button></div>
       : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{favorites.map(creator => {
         const ranked = data?.rankings?.find(r => r.id === creator.id);
         const profile = profiles[creator.id];

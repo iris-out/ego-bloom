@@ -26,7 +26,7 @@ export default function Delta({ value, format = formatNumber, className = '' }) 
       }}
       title={`${up ? '+' : '-'}${label}`}
     >
-      <span aria-hidden="true" style={{ fontSize: '8px', lineHeight: 1 }}>{glyph}</span>
+      <span aria-hidden="true" style={{ fontSize: '9px', lineHeight: 1 }}>{glyph}</span>
       {label}
     </span>
   );

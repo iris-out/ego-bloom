@@ -117,7 +117,7 @@ export default function AdminPage() {
     setLoginLoading(true);
     setLoginError('');
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setLoginError('이메일 또는 비밀번호가 틀렸습니다.');
+    if (error) setLoginError('이메일 또는 비밀번호가 틀렸어요.');
     setLoginLoading(false);
   };
 
@@ -182,7 +182,7 @@ export default function AdminPage() {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center px-6">
         <p className="t-body" style={{ color: 'var(--down)' }}>
-          VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY 환경변수가 설정되지 않았습니다.
+          VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY 환경변수가 설정되지 않았어요.
         </p>
       </div>
     );
@@ -294,7 +294,7 @@ export default function AdminPage() {
                     onChange={e => setBulkQuery(e.target.value)}
                     rows={8}
                     disabled={bulkLoading}
-                    className="eb-input font-mono text-[13px] leading-[1.7] resize-y"
+                    className="eb-input font-mono text-[14px] leading-[1.7] resize-y"
                     style={{ borderRadius: 'var(--radius-s)', height: 'auto', padding: '10px 14px' }}
                   />
                 </div>
@@ -306,7 +306,7 @@ export default function AdminPage() {
                     onChange={e => setBulkReason(e.target.value)}
                     rows={8}
                     disabled={bulkLoading}
-                    className="eb-input font-mono text-[13px] leading-[1.7] resize-y"
+                    className="eb-input font-mono text-[14px] leading-[1.7] resize-y"
                     style={{ borderRadius: 'var(--radius-s)', height: 'auto', padding: '10px 14px' }}
                   />
                 </div>
@@ -353,7 +353,7 @@ export default function AdminPage() {
             {listLoading ? (
               <SkeletonList />
             ) : blocked.length === 0 ? (
-              <p className="t-body text-fg-3">차단된 사용자가 없습니다.</p>
+              <p className="t-body text-fg-3">차단된 사용자가 없어요.</p>
             ) : isMobile ? (
               <div className="flex flex-col gap-2.5">
                 {blocked.map(u => (
@@ -375,7 +375,7 @@ export default function AdminPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-[13px]">
+                <table className="w-full text-left text-[14px]">
                   <thead>
                     <tr>
                       {['닉네임', '핸들', 'ELO', '사유', '차단일', ''].map(h => (
@@ -410,7 +410,7 @@ export default function AdminPage() {
           {historyLoading ? (
             <SkeletonList />
           ) : history.length === 0 ? (
-            <p className="t-body text-fg-3">이력이 없습니다.</p>
+            <p className="t-body text-fg-3">이력이 없어요.</p>
           ) : isMobile ? (
             <div className="flex flex-col gap-2.5">
               {history.map(h => (
@@ -432,7 +432,7 @@ export default function AdminPage() {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]">
+              <table className="w-full text-left text-[14px]">
                 <thead>
                   <tr>
                     {['액션', '닉네임', '핸들', '사유', '처리자', '일시'].map(h => (
