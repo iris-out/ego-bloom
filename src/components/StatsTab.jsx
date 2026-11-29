@@ -110,7 +110,7 @@ function GenreBarCard({ data }) {
                 <span className="t-small" style={{ fontWeight: 700 }}>{item.count}개</span>
               </div>
               <div className="h-[10px]" style={{ background: 'var(--surface-2)', borderRadius: 'var(--radius-pill)' }}>
-                <div className="h-full" style={{ width: `${pct}%`, background: 'var(--accent)', borderRadius: 'var(--radius-pill)' }} />
+                <div className="h-full" style={{ width: `${pct}%`, background: 'var(--accent-edge)', borderRadius: 'var(--radius-pill)' }} />
               </div>
             </div>
           );
@@ -151,7 +151,7 @@ function AdvancedGaugeCard({ advanced }) {
             <p className="t-small" style={{ color: 'var(--fg-2)' }}>{item.label}</p>
             <p className="t-h2 mt-1 mb-2">{item.value}</p>
             <div className="h-[6px]" style={{ background: 'var(--surface-2)', borderRadius: 'var(--radius-pill)' }}>
-              <div className="h-full" style={{ width: `${item.pct}%`, background: 'var(--accent)', borderRadius: 'var(--radius-pill)' }} />
+              <div className="h-full" style={{ width: `${item.pct}%`, background: 'var(--accent-edge)', borderRadius: 'var(--radius-pill)' }} />
             </div>
             <p className="t-small mt-2" style={{ color: 'var(--fg-3)' }}>{item.desc}</p>
           </div>

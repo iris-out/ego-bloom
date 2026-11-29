@@ -9,6 +9,7 @@ import ChangelogModal from '../components/ChangelogModal';
 import { proxyImageUrl, getPlotImageUrl, getPlotImageUrls } from '../utils/imageUtils';
 import BirthdayBanner from '../components/BirthdayBanner';
 import Segmented from '../components/ui/Segmented';
+import ThemeToggle from '../components/ui/ThemeToggle';
 import { useRankingData } from '../hooks/useRankingData';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 
@@ -94,6 +95,7 @@ function ProfilePageHeader({ onBack }) {
       </button>
       <span className="t-h3">EGO-BLOOM</span>
       <div className="flex items-center gap-2">
+        <ThemeToggle />
         <button
           type="button"
           onClick={() => { window.location.hash = 'recap'; }}

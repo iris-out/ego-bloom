@@ -6,13 +6,14 @@
       // 테마 부트스트랩: 첫 페인트 전에 data-theme 을 정해 플래시를 막는다.
       (function () {
         try {
-          var pref = localStorage.getItem('eb-theme') || 'system';
+          var pref = localStorage.getItem('eb-theme');
+          if (pref !== 'light' && pref !== 'dark' && pref !== 'system') pref = 'system';
           var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           var resolved = pref === 'system' ? (dark ? 'dark' : 'light') : pref;
           document.documentElement.dataset.theme = resolved;
           var meta = document.createElement('meta');
           meta.name = 'theme-color';
-          meta.content = resolved === 'light' ? '#f4f5f0' : '#17252a';
+          meta.content = resolved === 'light' ? '#f0f1f3' : '#141618';
           document.head.appendChild(meta);
         } catch (e) {
           document.documentElement.dataset.theme = 'dark';

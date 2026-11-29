@@ -319,7 +319,7 @@ function Slide4({ profile, stats, activityDays, characters, badges }) {
                       width: `${Math.max(6, (count / maxTagCount) * 100)}%`,
                       height: '100%',
                       borderRadius: 'var(--radius-pill)',
-                      background: 'var(--accent)',
+                      background: 'var(--accent-edge)',
                     }}
                   />
                 </div>
@@ -500,7 +500,7 @@ export default function LiveViewModal({ isOpen, onClose, characters, stats, prof
             <div
               key={s.id}
               className="h-1 flex-1"
-              style={{ borderRadius: 'var(--radius-pill)', background: i <= currentIdx ? 'var(--accent)' : 'var(--line)' }}
+              style={{ borderRadius: 'var(--radius-pill)', background: i <= currentIdx ? 'var(--accent-edge)' : 'var(--line)' }}
             />
           ))}
         </div>
