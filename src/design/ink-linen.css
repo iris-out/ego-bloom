@@ -1,8 +1,3 @@
-[data-medal=gold] { --medal-ink: var(--medal-gold); --medal-bg: var(--medal-gold-bg); --medal-shine: var(--medal-gold-shine); }
-[data-medal=silver] { --medal-ink: var(--medal-silver); --medal-bg: var(--medal-silver-bg); --medal-shine: var(--medal-silver-shine); }
-[data-medal=bronze] { --medal-ink: var(--medal-bronze); --medal-bg: var(--medal-bronze-bg); --medal-shine: var(--medal-bronze-shine); }
-.rank-mark { display: inline-grid; place-items: center; flex: 0 0 auto; width: 30px; height: 32px; border-radius: 5px; background: var(--surface); color: var(--fg-2); border: 1px solid var(--line); font: 700 13px/1 var(--font-display); font-variant-numeric: tabular-nums; }
-.rank-mark[data-medal] { width: 34px; height: 36px; color: var(--medal-ink); border-color: var(--medal-ink); background: linear-gradient(135deg, var(--medal-bg) 18%, var(--medal-shine) 45%, var(--medal-bg) 68%); box-shadow: inset 0 0 0 2px var(--medal-shine); border-radius: 7px 7px 12px 12px; }
 .bloom-dashboard { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
 .bloom-scoreboard { padding: 15px 16px 12px; border-radius: var(--radius-l); background: var(--board); color: var(--on-board); }
 .bloom-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; margin-bottom: 7px; }

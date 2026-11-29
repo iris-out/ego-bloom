@@ -3,6 +3,7 @@ import Segmented from '../ui/Segmented';
 import Delta from '../ui/Delta';
 import Sparkline from '../ui/Sparkline';
 import Num from '../ui/Num';
+import { tagCollectionPeriod } from '../../utils/tagPeriod';
 
 // 카테고리 / 카드 키 + 라벨은 TagBubbleSection 과 동일하게 유지한다.
 const CATEGORIES = [
@@ -127,6 +128,7 @@ export default function TagTrendCards({
   return (
     <section className="flex flex-col gap-4" aria-label="인기 태그">
       <Segmented options={segOptions} value={activeCategory} onChange={setUserCategory} className="w-fit" />
+      <p className="t-small" style={{ color: 'var(--fg-3)' }}>수집 기간 {tagCollectionPeriod(tagTrend) ?? '집계 중'}. 점수는 TOP 100 순위마다 101 - 순위를 더하고 트렌딩 3배, 베스트 2배로 합쳐요.</p>
 
       {visibleCards.length > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

@@ -82,6 +82,7 @@ export default function ProfileHeader({ profile, stats, characters = [], growthH
   return <>
     <div className="creator-layout">
       <section className="creator-hero" aria-label="제작자 대표 지표">
+        <div className="creator-banner" aria-hidden="true">{highlights.topPlot?.imageUrl && <img src={proxyThumbnailUrl(highlights.topPlot.imageUrl, 900)} alt="" />}</div>
         <div className="creator-hero-top">
           <div className="creator-identity">
             <span className="creator-avatar">{profile.profileImageUrl && !avatarFailed

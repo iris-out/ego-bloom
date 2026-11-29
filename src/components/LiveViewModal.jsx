@@ -190,7 +190,7 @@ function Slide1({ profile, tier, score, stats, activityDays, characters, globalR
 }
 
 // ============================================================
-// Slide 2: 요약 — 타이포 중심 미니멀
+// Slide 2: 제작 기록 — 타이포 중심 미니멀
 // ============================================================
 function Slide2({ profile, tier, score, stats, activityDays, characters }) {
   const meta = getCreatorTierMeta(tier.key);
@@ -372,9 +372,9 @@ function Slide4({ profile, stats, activityDays, characters, badges }) {
 
 const SLIDES = [
   { id: 'card', label: '플레이어 카드', component: Slide1 },
-  { id: 'summary', label: '요약', component: Slide2 },
-  { id: 'binder', label: '바인더 페이지', component: Slide3 },
-  { id: 'analytics', label: '분석', component: Slide4 },
+  { id: 'summary', label: '제작 기록', component: Slide2 },
+  { id: 'binder', label: 'TOP 9 바인더', component: Slide3 },
+  { id: 'analytics', label: '플레이 스타일', component: Slide4 },
 ];
 
 export default function LiveViewModal({ isOpen, onClose, characters, stats, profile, tier, score, globalRank }) {
@@ -525,16 +525,17 @@ export default function LiveViewModal({ isOpen, onClose, characters, stats, prof
           className="flex overflow-x-auto overflow-y-hidden scrollbar-hide w-full h-full"
           style={{ scrollSnapType: 'x mandatory', scrollBehavior: 'auto', overscrollBehavior: 'contain' }}
         >
-          {SLIDES.map(({ id, label, component: SlideComponent }) => (
+          {SLIDES.map(({ id, label, component: SlideComponent }, index) => (
             <div
               key={id}
-              className="shrink-0 w-full h-full"
-              style={{ scrollSnapAlign: 'center' }}
+              className="shrink-0 w-full h-full flex flex-col pt-6"
+              style={{ scrollSnapAlign: 'center', background: 'var(--surface)' }}
               onClick={handleTap}
               role="group"
               aria-label={label}
             >
-              <SlideComponent {...slideProps} />
+              <div className="bc-recap-strip"><span>EGO-BLOOM RECAP</span><span>{label} {index + 1}/{SLIDES.length}</span></div>
+              <div className="min-h-0 flex-1"><SlideComponent {...slideProps} /></div>
             </div>
           ))}
         </div>

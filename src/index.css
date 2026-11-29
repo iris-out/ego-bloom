@@ -1,24 +1,10 @@
 @import "tailwindcss";
 @import "./design/ink-linen.css";
+@import "./design/broadcast.css";
 
 /* ==========================================================================
    EGO-BLOOM 디자인 시스템
    ========================================================================== */
-
-@font-face {
-  font-family: "TheJamsil";
-  src: url("/fonts/TheJamsil-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "TheJamsil";
-  src: url("/fonts/TheJamsil-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
 
 /* --------------------------------------------------------------------
    토큰 - 02-A light / dark
@@ -26,23 +12,26 @@
 
 :root {
   color-scheme: light;
-  --bg: #f0f1f3;
+  font-synthesis-weight: none;
+  --bg: #f3f3f1;
   --surface: #ffffff;
-  --board: #20252c;
-  --on-board: #f5f7fa;
-  --surface-2: #e5e7eb;
-  --line: #d9dce1;
-  --fg: #171b21;
-  --fg-2: #414953;
-  --fg-3: #565f6b;
-  --accent: #b4d6ff;
-  --accent-fg: #102842;
-  --accent-ink: #24548e;
-  --accent-edge: #4875ab;
-  --accent-soft: #d7e8ff;
-  --up: #23764c;
-  --down: #b33d49;
-  --warn: #946222;
+  --board: #0b0b0b;
+  --on-board: #ffffff;
+  --surface-2: #e9e8e5;
+  --line: #d6d4cf;
+  --line-strong: #0b0b0b;
+  --fg: #0b0b0b;
+  --fg-2: #2e2e2e;
+  --fg-3: #555555;
+  --accent: #ff6a13;
+  --accent-fg: #000000;
+  --accent-ink: #c2410c;
+  --accent-edge: #ff6a13;
+  --accent-soft: #ffe1cc;
+  --up: #c2410c;
+  --down: #6b6b6b;
+  --warn: #b45309;
+  --live: #ff3b30;
   --on-tier: #17252a;
   --t-bronze: #b8794e;
   --t-silver: #899aa6;
@@ -51,56 +40,50 @@
   --t-diamond: #4285b2;
   --t-master: #926ab6;
   --t-grandmaster: #ba628c;
-  --t-champion: #c15c48;
+  --t-champion: #c81e0a;
   --c-b: #87929b;
   --c-a: #4c9672;
   --c-s: #508db5;
-  --c-r: #9477b0;
-  --c-sr: #ba8543;
-  --c-x: #c46374;
-  --shadow: 0 1px 0 var(--line);
-  --shadow-overlay: 0 16px 40px rgb(25 52 61 / .16);
-  --scrim: rgb(18 37 43 / .46);
-  --radius-s: 4px;
-  --radius-m: 8px;
-  --radius-l: 12px;
-  --radius-pill: 999px;
+  --c-r: #6b6b6b;
+  --c-sr: #0b0b0b;
+  --c-x: #ff6a13;
+  --hatch: repeating-linear-gradient(135deg, #e4e2de 0 8px, #eeedea 8px 16px);
+  --shadow: none;
+  --shadow-overlay: 0 16px 40px rgb(0 0 0 / .18);
+  --scrim: rgb(0 0 0 / .55);
+  --radius-s: 0px;
+  --radius-m: 0px;
+  --radius-l: 0px;
+  --radius-pill: 0px;
   --border-w: 1px;
   --frame-w: 1px;
   --icon-stroke: 1.8;
-  --foil: repeating-linear-gradient(135deg, var(--c-x) 0 6px, var(--t-gold) 6px 12px);
-  --font-display: "TheJamsil", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --foil: repeating-linear-gradient(135deg, var(--c-x) 0 6px, #000000 6px 12px);
+  --font-display: "Big Shoulders", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-head: "Black Han Sans", "Pretendard Variable", Pretendard, system-ui, sans-serif;
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --medal-gold: #936914;
-  --medal-gold-bg: #f5e8bd;
-  --medal-gold-shine: #fff9dc;
-  --medal-silver: #526c7b;
-  --medal-silver-bg: #e0e9ed;
-  --medal-silver-shine: #fafcfd;
-  --medal-bronze: #965c3d;
-  --medal-bronze-bg: #f1ddcb;
-  --medal-bronze-shine: #fff3e6;
 }
 
 :root[data-theme="dark"],
 :root:not([data-theme]) {
   color-scheme: dark;
-  --bg: #141618;
-  --surface: #212429;
-  --board: #0d0f11;
-  --on-board: #f5f7fa;
-  --surface-2: #2b2f35;
-  --line: #424850;
-  --fg: #f3f5f8;
-  --fg-2: #c6ccd5;
-  --fg-3: #aeb7c3;
-  --accent: #a9ceff;
-  --accent-fg: #142740;
-  --accent-ink: #a9ceff;
-  --accent-edge: #a9ceff;
-  --accent-soft: #293d55;
-  --up: #86d5aa;
-  --down: #ffa2ad;
+  --bg: #000000;
+  --surface: #0e0e0e;
+  --board: #0e0e0e;
+  --on-board: #ffffff;
+  --surface-2: #1a1a1a;
+  --line: #2a2a2a;
+  --line-strong: #ffffff;
+  --fg: #ffffff;
+  --fg-2: #cfcfcf;
+  --fg-3: #a8a8a8;
+  --accent: #ff6a13;
+  --accent-fg: #000000;
+  --accent-ink: #ff8a47;
+  --accent-edge: #ff6a13;
+  --accent-soft: #2a1406;
+  --up: #ff8a47;
+  --down: #8c8c8c;
   --warn: #e7bc7a;
   --t-bronze: #d69b76;
   --t-silver: #b8c9d2;
@@ -109,9 +92,12 @@
   --t-diamond: #8cbbe3;
   --t-master: #c3a1e3;
   --t-grandmaster: #e29bc0;
-  --t-champion: #f2947f;
-  --shadow-overlay: 0 16px 40px rgb(0 0 0 / .35);
-  --scrim: rgb(3 9 23 / .72);
+  --t-champion: #ff4d2e;
+  --c-r: #8c8c8c;
+  --c-sr: #ffffff;
+  --hatch: repeating-linear-gradient(135deg, #1c1c1c 0 8px, #141414 8px 16px);
+  --shadow-overlay: 0 16px 40px rgb(0 0 0 / .6);
+  --scrim: rgb(0 0 0 / .78);
 }
 
 
@@ -160,6 +146,7 @@
 
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
+  --font-head: var(--font-head);
 
   --radius-tile: var(--radius-l);
   --radius-card: var(--radius-m);
@@ -230,24 +217,24 @@
 /* 글자 크기는 PC와 모바일의 정보 밀도를 함께 맞춘다. */
 
 
-.t-display { font-family: var(--font-display); font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; }
-.t-h1 { font-family: var(--font-display); font-size: 26px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em; }
-.t-h2 { font-family: var(--font-display); font-size: 19px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; }
-.t-h3 { font-family: var(--font-display); font-size: 17px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; }
-.t-card-name { font-family: var(--font-display); font-size: 17px; line-height: 20px; font-weight: 500; letter-spacing: -0.01em; }
-.t-figure { font-family: var(--font-display); font-size: 18px; line-height: 22px; font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.t-display { font-family: var(--font-head); font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -0.01em; }
+.t-h1 { font-family: var(--font-head); font-size: 28px; line-height: 34px; font-weight: 400; letter-spacing: -0.01em; }
+.t-h2 { font-family: var(--font-sans); font-size: 20px; line-height: 27px; font-weight: 800; letter-spacing: -0.02em; }
+.t-h3 { font-family: var(--font-sans); font-size: 17px; line-height: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.t-card-name { font-family: var(--font-sans); font-size: 16px; line-height: 21px; font-weight: 700; letter-spacing: -0.01em; }
+.t-figure { font-family: var(--font-display); font-size: 22px; line-height: 24px; font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .t-body { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 500; letter-spacing: -0.01em; }
 .t-small { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: 0; }
-.t-label { font-family: var(--font-sans); font-size: 12px; line-height: 14px; font-weight: 700; letter-spacing: 0.04em; }
+.t-label { font-family: var(--font-display); font-size: 13px; line-height: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .t-ui { font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 
 @media (max-width: 640px) {
-  .t-display { font-size: 27px; line-height: 35px; }
-  .t-h1 { font-size: 24px; line-height: 32px; }
-  .t-h2 { font-size: 19px; line-height: 26px; }
+  .t-display { font-size: 28px; line-height: 34px; }
+  .t-h1 { font-size: 24px; line-height: 30px; }
+  .t-h2 { font-size: 20px; line-height: 26px; }
   .t-h3 { font-size: 16px; line-height: 22px; }
-  .t-card-name { font-size: 15px; line-height: 18px; }
-  .t-figure { font-size: 17px; line-height: 20px; }
+  .t-card-name { font-size: 15px; line-height: 19px; }
+  .t-figure { font-size: 20px; line-height: 22px; }
   .t-ui { font-size: 14px; }
 }
 
@@ -290,7 +277,10 @@
     background: var(--accent);
     color: var(--accent-fg);
     border: var(--border-w) solid var(--accent-edge);
-    box-shadow: var(--shadow);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: .04em;
   }
 
   .eb-btn-secondary {
@@ -303,10 +293,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--surface-2);
+    width: 40px;
+    height: 40px;
+    border-radius: 0;
+    background: transparent;
     border: 1px solid var(--line);
     color: var(--fg-2);
     transition: transform 120ms ease, color 120ms ease;
@@ -334,25 +324,25 @@
 
   .eb-seg {
     display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    background: var(--surface-2);
-    border-radius: var(--radius-pill);
-    padding: 4px;
+    align-items: stretch;
+    gap: 0;
+    border: 1px solid var(--line);
+    background: transparent;
   }
   .eb-seg button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 32px;
-    padding: 0 14px;
-    border-radius: var(--radius-s);
-    font-family: var(--font-sans);
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--fg-2);
+    height: 38px;
+    padding: 0 16px;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: var(--fg-3);
     transition: background 120ms ease, color 120ms ease;
   }
+  .eb-seg button + button { border-left: 1px solid var(--line); }
   .eb-seg button[aria-selected="true"] {
     background: var(--accent);
     color: var(--accent-fg);
