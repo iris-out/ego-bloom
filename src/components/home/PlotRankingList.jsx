@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { toBlob, toCanvas } from 'html-to-image';
+import { useHomeEntryState } from '../../hooks/useHomeEntryState';
 import { Camera } from 'lucide-react';
 import { PlotTopCard, PlotRow } from './PlotRankingItem';
 import FilterDropdown from './FilterDropdown';
@@ -205,6 +205,7 @@ function readSnapshotBg() {
 }
 
 async function captureTallNode(node, width, totalHeight, backgroundColor) {
+  const { toBlob, toCanvas } = await import('html-to-image');
   // Single slice fits comfortably → keep the simple, fast one-shot path.
   if (totalHeight <= SNAPSHOT_SLICE_HEIGHT) {
     return toBlob(node, {
@@ -335,9 +336,9 @@ function SnapshotRow({ plot, rank }) {
 }
 
 export default function PlotRankingList({ rankingData }) {
-  const [subTab, setSubTab] = useState('트렌딩');
-  const [filter, setFilter] = useState({ sortBy: '순위', direction: '내림차순' });
-  const [stepIndex, setStepIndex] = useState(0);
+  const [subTab, setSubTab] = useHomeEntryState('plotTab', '트렌딩');
+  const [filter, setFilter] = useHomeEntryState('plotFilter', { sortBy: '순위', direction: '내림차순' });
+  const [stepIndex, setStepIndex] = useHomeEntryState('plotStep', 0);
   const [capturing, setCapturing] = useState(false);
   const [listCols, setListCols] = useState(2);
   const sentinelRef = useRef(null);
@@ -363,11 +364,6 @@ export default function PlotRankingList({ rankingData }) {
       loadingRef.current = false;
     }, 120);
   }, [hasMore]);
-
-  // Reset when sub-tab or filter changes
-  useEffect(() => {
-    setStepIndex(0);
-  }, [subTab, filter]);
 
   // IntersectionObserver on sentinel
   useEffect(() => {
@@ -436,7 +432,7 @@ export default function PlotRankingList({ rankingData }) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-3">
         {/* 서브탭 + 기준 시각 */}
         <div className="flex items-center gap-3 flex-wrap">
-          <Segmented options={SUB_TAB_OPTIONS} value={subTab} onChange={setSubTab} aria-label="랭킹 구간" />
+          <Segmented options={SUB_TAB_OPTIONS} value={subTab} onChange={value => { setSubTab(value); setStepIndex(0); }} aria-label="랭킹 구간" />
           {rankingData?.updatedAt && (
             <span className="t-small shrink-0" style={{ color: 'var(--fg-3)' }}>
               {formatKST(rankingData.updatedAt)}
@@ -466,7 +462,7 @@ export default function PlotRankingList({ rankingData }) {
             )}
             <span className="hidden sm:inline">{capturing ? '저장 중…' : '스냅샷'}</span>
           </button>
-          <FilterDropdown sortBy={filter.sortBy} direction={filter.direction} onChange={setFilter} />
+          <FilterDropdown sortBy={filter.sortBy} direction={filter.direction} onChange={value => { setFilter(value); setStepIndex(0); }} />
         </div>
       </div>
 

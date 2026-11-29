@@ -1,9 +1,10 @@
-import { useState, useCallback, useMemo, useEffect, Suspense } from 'react';
+import { useState, useCallback, useMemo, useEffect, useRef, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Pencil, Pin, Star } from 'lucide-react';
 import { getCreatorTier, calculateCreatorScore, formatEloScore, formatNumber } from '../utils/tierCalculator';
 import { getCreatorTierMeta, formatTierDivision } from '../design/tiers';
 import { tierTarget, baselineLabel } from '../utils/creatorGrowth';
+import { nextAchievementGoals } from '../utils/creatorGoals';
 import { creatorHighlights } from '../utils/creatorShowcase';
 import { computeEarnedTitles, BADGE_COLOR_MAP, FIXED_BADGE_IDS } from '../data/badges';
 import { getCreatorBadge, saveCreatorBadge, isFavorite, addFavorite, removeFavorite, getFavorites } from '../utils/storage';
@@ -27,7 +28,8 @@ function nextTierLabel(tier) {
   return `${meta.ko} ${ROMAN[tier.subdivision > 1 ? tier.subdivision - 1 : 4]}까지`;
 }
 
-export default function ProfileHeader({ profile, stats, characters = [], growthHistory, editing: editingProp, setEditing: setEditingProp, navigation, children, onShowCharacters }) {
+export default function ProfileHeader({ profile, stats, characters = [], growthHistory, plotsPending, plotsError, onShowAchievements, editing: editingProp, setEditing: setEditingProp, navigation, children, onShowCharacters }) {
+  const navigationRef = useRef(null);
   const [showRecap, setShowRecap] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [editingInternal, setEditingInternal] = useState(false);
@@ -45,6 +47,8 @@ export default function ProfileHeader({ profile, stats, characters = [], growthH
     return () => window.removeEventListener('hashchange', sync);
   }, []);
   const closeRecap = useCallback(() => { if (window.location.hash === '#recap') history.back(); else setShowRecap(false); }, []);
+  const allTitles = useMemo(() => plotsPending ? [] : computeEarnedTitles({ characters, stats }), [plotsPending, characters, stats]);
+  const nextGoals = useMemo(() => nextAchievementGoals(allTitles), [allTitles]);
   const score = useMemo(() => calculateCreatorScore(stats, characters), [stats, characters]);
   const tier = useMemo(() => getCreatorTier(score), [score]);
   const highlights = useMemo(() => creatorHighlights(stats, characters, growthHistory), [stats, characters, growthHistory]);
@@ -55,9 +59,15 @@ export default function ProfileHeader({ profile, stats, characters = [], growthH
   const rankText = globalRank ? `${globalRank}위` : rankingsLoading ? '확인 중' : rankingsData?.rankings ? '100위 밖' : '정보 없음';
   const tierLabel = formatTierDivision(getCreatorTierMeta(tier.key), tier.subdivision);
   const goal = tierTarget(tier, score);
-  const comparison = growthHistory == null ? '이전 기록 확인 중' : growthHistory.error ? '이전 기록 조회 실패' : baselineLabel(growthHistory);
+  const comparison = growthHistory == null ? plotsError ? '이전 기록 조회 대기' : '이전 기록 확인 중' : growthHistory.error ? '이전 기록 조회 실패' : baselineLabel(growthHistory);
   const sevenDay = highlights.sevenDay;
-  const sevenDayText = sevenDay ? `${sevenDay.delta >= 0 ? '+' : '-'}${formatNumber(Math.abs(sevenDay.delta))}` : growthHistory == null ? '확인 중' : growthHistory.error ? '조회 실패' : '기록 없음';
+  const sevenDayText = sevenDay ? `${sevenDay.delta >= 0 ? '+' : '-'}${formatNumber(Math.abs(sevenDay.delta))}` : growthHistory == null ? '확인 중' : growthHistory.error ? '조회 실패' : '비교 기록 없음';
+
+  const showAchievements = () => {
+    onShowAchievements();
+    navigationRef.current?.scrollIntoView({ block: 'start' });
+    requestAnimationFrame(() => navigationRef.current?.querySelector('button[aria-selected="true"]')?.focus({ preventScroll: true }));
+  };
 
   const toggleFavorite = () => {
     if (saved) removeFavorite(profile.id);
@@ -81,39 +91,57 @@ export default function ProfileHeader({ profile, stats, characters = [], growthH
           </div>
           <div className="creator-hero-actions">
             <button type="button" className="eb-btn-icon creator-favorite" aria-label={saved ? '즐겨찾기 해제' : '즐겨찾기'} aria-pressed={saved} title={saved ? '즐겨찾기 해제' : '즐겨찾기'} onClick={toggleFavorite}><Star size={16} fill={saved ? 'currentColor' : 'none'} /></button>
-            <button type="button" className="eb-btn eb-btn-secondary creator-share-open" onClick={() => setShowShare(true)}>공유</button>
+            <button type="button" className="eb-btn eb-btn-secondary creator-share-open" disabled={plotsPending} onClick={() => setShowShare(true)}>공유</button>
           </div>
         </div>
         <div className="creator-hero-main">
           <div><p className="creator-hero-label">총 대화</p><strong className="creator-hero-total" title={highlights.total?.toLocaleString('ko-KR')}>{highlights.total == null ? '집계 대기' : formatNumber(highlights.total)}{highlights.total != null && <small>회</small>}</strong></div>
-          <div className="creator-hero-tier"><TierMark tier={tier.key} division={tier.subdivision} size={54} /><div className="creator-tier-copy"><a style={{ color: `var(--t-${tier.key})` }} href={`/tier?creator=${encodeURIComponent(profile.username || profile.id)}`}>{tierLabel}</a><span>제작자 랭킹 {rankText}</span></div></div>
+          <div className="creator-hero-tier">{plotsPending ? <span className="t-small text-fg-2">{plotsError ? '티어 집계 대기' : '티어 계산 중'}</span> : <><TierMark tier={tier.key} division={tier.subdivision} size={54} /><div className="creator-tier-copy"><a style={{ color: `var(--t-${tier.key})` }} href={`/tier?creator=${encodeURIComponent(profile.username || profile.id)}`}>{tierLabel}</a><span>제작자 랭킹 {rankText}</span></div></>}</div>
         </div>
         <div className="creator-hero-metrics">
-          <div><span>7일 증가</span><strong data-direction={sevenDay ? sevenDay.delta < 0 ? 'down' : 'up' : 'unknown'}>{sevenDayText}</strong><small>스냅샷 기준</small></div>
+          <div><span>7일 증가</span><strong data-direction={sevenDay ? sevenDay.delta < 0 ? 'down' : 'up' : 'unknown'}>{sevenDayText}</strong><small>{growthHistory?.sevenDayBaseline?.record_date || '스냅샷 기준'}</small></div>
           <div><span>팔로워</span><strong>{Number.isFinite(stats.followerCount) ? stats.followerCount.toLocaleString('ko-KR') : '집계 대기'}</strong><small>{highlights.followerChange ? `7일 ${highlights.followerChange.delta >= 0 ? '+' : '-'}${formatNumber(Math.abs(highlights.followerChange.delta))}명` : '현재 공개 수치'}</small></div>
-          <div><span>100만 플롯</span><strong>{highlights.millionCount}개</strong><small>공개 플롯 기준</small></div>
-          <div><span>최고 플롯</span><strong>{highlights.topPlot ? formatNumber(highlights.topPlot.interactionCount || 0) : '없음'}</strong><small title={highlights.topPlot?.name}>{highlights.topPlot?.name || '공개 플롯 없음'}</small></div>
+          <div><span>100만 플롯</span><strong>{plotsPending ? '집계 대기' : `${highlights.millionCount}개`}</strong><small>공개 플롯 기준</small></div>
+          <div><span>최고 플롯</span><strong>{plotsPending ? '집계 대기' : highlights.topPlot ? formatNumber(highlights.topPlot.interactionCount || 0) : '없음'}</strong><small title={highlights.topPlot?.name}>{plotsPending ? '공개 플롯 기준' : highlights.topPlot?.name || '공개 플롯 없음'}</small></div>
         </div>
-        <div className="creator-titles"><CreatorPills key={profile.id || profile.username} characters={characters} stats={stats} creatorId={profile.id || profile.username} editing={editing} setEditing={setEditing} /></div>
+        {!plotsPending && <><div className="creator-titles"><CreatorPills key={profile.id || profile.username} allTitles={allTitles} creatorId={profile.id || profile.username} editing={editing} setEditing={setEditing} /></div>
         <div className="creator-hero-elo">
           <div className="creator-elo-value"><span>ELO <strong>{formatEloScore(score)}</strong></span><GrowthChange value={score} baseline={growthHistory?.baseline?.elo_score} format={formatEloScore} /></div>
           <div className="creator-goal"><div><span>{goal ? nextTierLabel(tier) : '최고 티어 도달'}</span>{goal && <strong>{formatEloScore(goal.remaining)} ELO</strong>}</div><div className="growth-progress" role="progressbar" aria-label="티어 진행률" aria-valuemin={0} aria-valuemax={100} aria-valuenow={goal ? Math.round(goal.progress) : 100}><span style={{ width: `${goal ? goal.progress : 100}%` }} /></div></div>
         </div>
+        </>}
         {saveMessage && <p className="creator-save-message" role="status">{saveMessage}</p>}
       </section>
 
-      <CreatorShowcase stats={stats} characters={characters} history={growthHistory} onShowCharacters={onShowCharacters} />
-      <div className="creator-navigation">{navigation}<p className="creator-comparison" role="status">{comparison}</p></div>
+      <div className="min-w-0 mt-4 min-[1100px]:mt-0 min-[1100px]:[grid-area:showcase]">
+      {nextGoals.length > 0 && onShowAchievements && (
+        <section className="creator-showcase-panel" aria-labelledby="creator-next-goals">
+          <div className="creator-panel-heading"><h2 id="creator-next-goals">다음 업적</h2><button type="button" onClick={showAchievements}>업적 보기</button></div>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {nextGoals.map(({ id, title, progress }) => (
+              <li key={id} className="min-w-0">
+                <button type="button" className="eb-tile w-full p-3 text-left" onClick={showAchievements}>
+                  <span className="t-small block">{title}</span>
+                  <span className="t-small text-fg-2 block">{progress.label} {formatNumber(progress.max - progress.current)} 남음</span>
+                  <span className="growth-progress mt-2 block" aria-hidden="true"><span style={{ width: `${progress.current / progress.max * 100}%` }} /></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {!plotsPending && <CreatorShowcase stats={stats} characters={characters} history={growthHistory} onShowCharacters={onShowCharacters} />}
+      </div>
+      <div className="creator-navigation" ref={navigationRef}>{navigation}<p className="creator-comparison" role="status">{comparison}</p></div>
       <div className="creator-tab-content">{children}</div>
     </div>
 
-    <ProfileShareDialog open={showShare} onClose={() => setShowShare(false)} profile={profile} tierLabel={tierLabel} rank={globalRank} highlights={highlights} />
-    {showRecap && createPortal(<Suspense fallback={null}><LiveViewModal isOpen={showRecap} onClose={closeRecap} characters={characters} stats={stats} profile={profile} tier={tier} score={score} globalRank={globalRank} /></Suspense>, document.body)}
+    <ProfileShareDialog open={showShare} onClose={() => setShowShare(false)} profile={profile} tierLabel={plotsPending ? null : tierLabel} rank={globalRank} highlights={highlights} onShowRecap={plotsPending ? undefined : () => { setShowShare(false); window.location.hash = 'recap'; }} />
+    {showRecap && !plotsPending && createPortal(<Suspense fallback={null}><LiveViewModal isOpen={showRecap} onClose={closeRecap} characters={characters} stats={stats} profile={profile} tier={tier} score={score} globalRank={globalRank} /></Suspense>, document.body)}
   </>;
 }
 
-function CreatorPills({ characters, stats, creatorId, editing, setEditing }) {
-  const allTitles = useMemo(() => computeEarnedTitles({ characters, stats }), [characters, stats]);
+function CreatorPills({ allTitles, creatorId, editing, setEditing }) {
   const allEarned = useMemo(() => allTitles.filter(title => title.earned), [allTitles]);
   const defaultIds = useMemo(() => {
     const lastIn = category => allEarned.filter(title => title.category === category).at(-1)?.id;

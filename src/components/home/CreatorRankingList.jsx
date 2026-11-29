@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useHomeEntryState } from '../../hooks/useHomeEntryState';
 import { useNavigate } from 'react-router-dom';
 import { proxyThumbnailUrl } from '../../utils/imageUtils';
 import { getCreatorTier, formatEloScore } from '../../utils/tierCalculator';
@@ -113,10 +113,10 @@ function Podium({ creators, onSelect }) {
 export default function CreatorRankingList() {
   const navigate = useNavigate();
   const { data, loading, error } = useCreatorRankings();
-  // page 는 세션 내에서만 유효한 UI 상태라 로컬 useState 로 충분하다.
-  const [page, setPage] = useState(0);
+  const [savedPage, setPage] = useHomeEntryState('creatorPage', 0);
 
   const creators = data?.rankings || [];
+  const page = Math.min(savedPage, Math.max(0, Math.ceil(creators.length / PAGE_SIZE) - 1));
 
   const goToProfile = (handle) => {
     if (handle) navigate(`/profile?creator=${encodeURIComponent(handle)}`);

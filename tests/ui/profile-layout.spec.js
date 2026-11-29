@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+test.use({ serviceWorkers: 'block' });
+
 const id = '12345678-1234-1234-1234-123456789abc';
 const plots = Array.from({ length: 6 }, (_, index) => ({
   id: `profile-plot-${index}`, name: `대표 캐릭터 ${index + 1}`, interactionCount: 3277000 - index * 200000,

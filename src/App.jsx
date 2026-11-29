@@ -1,9 +1,9 @@
 import React, { Suspense } from 'react';
-import { Routes, Route, Navigate, useSearchParams } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import HomePage from './routes/HomePage';
-import ProfilePage from './routes/ProfilePage';
 import PwaInstallBanner from './components/PwaInstallBanner';
 import { lazyWithRetry } from './utils/lazyWithRetry';
+const ProfilePage = lazyWithRetry(() => import('./routes/ProfilePage'), 'ProfilePage');
 const TierPage = lazyWithRetry(() => import('./routes/TierPage'), 'TierPage');
 import WorldPage from './routes/WorldPage';
 const AdminPage = lazyWithRetry(() => import('./routes/AdminPage'), 'AdminPage');
@@ -14,12 +14,13 @@ const DesignSandbox = import.meta.env.DEV
 
 // Redirect old /?creator=X to /profile?creator=X
 function LegacyRedirect() {
+  const { key } = useLocation();
   const [searchParams] = useSearchParams();
   const creator = searchParams.get('creator');
   if (creator) {
     return <Navigate to={`/profile?creator=${encodeURIComponent(creator)}`} replace />;
   }
-  return <HomePage />;
+  return <HomePage key={key} />;
 }
 
 export default function App() {

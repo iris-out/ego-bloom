@@ -7,6 +7,7 @@ import { spawn } from 'child_process'
 import { loadWorldData } from './server/worldData.js'
 import { getCreatorTierName } from './shared/creatorTiers.js'
 import { createUpdateCreatorHandler } from './api/update-creator.js'
+import { createMonthlyCreatorsHandler } from './api/get-monthly-creators.js'
 import { createCreatorHistoryHandler } from './api/get-creator-history.js'
 import { createZetaSource } from './shared/zetaSource.js'
 
@@ -413,6 +414,11 @@ function supabaseApiPlugin(env) {
       });
 
       // dev와 배포가 같은 제작자 기록 핸들러를 사용한다.
+      server.middlewares.use('/api/get-monthly-creators', async (req, res) => {
+        req.query = Object.fromEntries(new URL(req.url, `http://${req.headers.host}`).searchParams);
+        await createMonthlyCreatorsHandler(supabase)(req, connectResponse(res));
+      });
+
       server.middlewares.use('/api/get-creator-history', async (req, res) => {
         req.query = Object.fromEntries(new URL(req.url, `http://${req.headers.host}`).searchParams);
         await createCreatorHistoryHandler(supabase)(req, connectResponse(res));

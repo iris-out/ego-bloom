@@ -10,7 +10,7 @@ import { getRecentSearches, addRecentSearch, getLastSearch, setLastSearch } from
  * @param {object} [props.style]
  * @param {boolean} [props.suggestionsAbove] 드롭다운을 필드 위로 펼칠지(모바일 하단 바용).
  */
-export default function SearchPill({ className = '', style, suggestionsAbove = false }) {
+export default function SearchPill({ className = '', style, suggestionsAbove = false, allowed = true, onRequestAgreement }) {
   const navigate = useNavigate();
   const [input, setInput] = useState(() => getLastSearch());
   const [recentSearches, setRecentSearches] = useState([]);
@@ -41,20 +41,29 @@ export default function SearchPill({ className = '', style, suggestionsAbove = f
     }
   }, [showSuggestions, suggestionsAbove]);
 
-  const handleSubmit = (e) => {
+  const search = query => {
+    const nr = addRecentSearch(query);
+    if (nr) setRecentSearches(nr);
+    setLastSearch(query);
+    navigate(`/profile?creator=${encodeURIComponent(query)}`);
+  };
+
+  const handleSubmit = e => {
     e.preventDefault();
-    if (input.trim()) {
-      const nr = addRecentSearch(input.trim());
-      if (nr) setRecentSearches(nr);
-      setLastSearch(input.trim());
-      navigate(`/profile?creator=${encodeURIComponent(input.trim())}`);
+    const query = input.trim();
+    if (!query) return;
+    if (!allowed) {
+      onRequestAgreement?.(() => search(query));
+      setShowSuggestions(false);
+      return;
     }
+    search(query);
   };
 
   const displayItems = input.trim() ? suggestions : recentSearches.slice(0, 5);
 
   return (
-    <form ref={pillRef} onSubmit={handleSubmit} className={`relative ${className}`} style={style}>
+    <form ref={pillRef} onSubmit={handleSubmit} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setShowSuggestions(false); }} onKeyDown={event => { if (event.key === 'Escape') setShowSuggestions(false); }} className={`relative ${className}`} style={style}>
       <label
         className="flex items-center w-full h-10 px-3.5 gap-2 cursor-text"
         style={{
@@ -70,8 +79,11 @@ export default function SearchPill({ className = '', style, suggestionsAbove = f
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onFocus={() => { setShowSuggestions(true); setFocused(true); }}
-          onBlur={() => { setTimeout(() => setShowSuggestions(false), 200); setFocused(false); }}
-          placeholder="@핸들로 제작자 찾기"
+          onBlur={() => setFocused(false)}
+          placeholder="제작자 @핸들 또는 프로필 URL"
+          aria-label="제작자 핸들 또는 프로필 URL"
+          autoCapitalize="none"
+          autoCorrect="off"
           className="flex-1 min-w-0 bg-transparent border-none t-body outline-none"
           style={{ color: 'var(--fg)' }}
         />
@@ -86,7 +98,7 @@ export default function SearchPill({ className = '', style, suggestionsAbove = f
         </button>
       </label>
 
-      {showSuggestions && displayItems.length > 0 && (
+      {allowed && showSuggestions && displayItems.length > 0 && (
         <div
           className="fixed overflow-hidden"
           style={{
@@ -105,7 +117,7 @@ export default function SearchPill({ className = '', style, suggestionsAbove = f
             <button
               key={i}
               type="button"
-              onMouseDown={() => { setInput(s); navigate(`/profile?creator=${encodeURIComponent(s)}`); setShowSuggestions(false); }}
+              onClick={() => search(s)}
               className="w-full text-left px-4 py-2.5 t-small flex items-center gap-2"
               style={{ color: 'var(--fg-2)' }}
             >

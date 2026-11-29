@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { AlertCircle, Loader2, RefreshCw, Archive, ChevronLeft, IdCard } from 'lucide-react';
 import ProfileHeader from '../components/ProfileHeader';
@@ -13,6 +13,7 @@ import { useRankingData } from '../hooks/useRankingData';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 const AchievementsTab = lazyWithRetry(() => import('../components/AchievementsTab'), 'AchievementsTab');
+const CreatorTagStats = lazyWithRetry(() => import('../components/CreatorTagStats'), 'CreatorTagStats');
 const StatsTab = lazyWithRetry(() => import('../components/StatsTab'), 'StatsTab');
 
 const CACHE_KEY_PREFIX = 'zeta_cache_v2_';
@@ -26,13 +27,13 @@ function mapPlots(rawPlots) {
   }));
 }
 
-async function fetchAllPlots(creatorId) {
+async function fetchAllPlots(creatorId, signal) {
   const limit = 200;
   const baseUrl = `/api/zeta/plots?creatorId=${creatorId}&limit=${limit}` +
     `&orderBy.property=INTERACTION_COUNT_WITH_REGEN&orderBy.direction=DESC`;
 
-  const firstRes = await fetch(`${baseUrl}&offset=0`);
-  if (!firstRes.ok) return [];
+  const firstRes = await fetch(`${baseUrl}&offset=0`, { signal });
+  if (!firstRes.ok) throw new Error('작품 목록을 불러오지 못했다.');
   const firstData = await firstRes.json();
   const firstPlots = mapPlots(firstData.plots);
   if (firstPlots.length < limit) return firstPlots;
@@ -50,17 +51,21 @@ async function fetchAllPlots(creatorId) {
       offset + limit * 3,
       offset + limit * 4,
       offset + limit * 5,
-    ];
-    const batchResults = await Promise.all(
+    ].filter(next => next < MAX_PLOTS);
+    const batchResults = await Promise.allSettled(
       batchOffsets.map(o =>
-        fetch(`${baseUrl}&offset=${o}`)
-          .then(r => r.ok ? r.json() : { plots: [] })
+        fetch(`${baseUrl}&offset=${o}`, { signal })
+          .then(r => {
+            if (!r.ok) throw new Error('작품 목록을 불러오지 못했다.');
+            return r.json();
+          })
           .then(d => mapPlots(d.plots))
-          .catch(() => [])
       )
     );
     let done = false;
-    for (const plots of batchResults) {
+    for (const result of batchResults) {
+      if (result.status === 'rejected') throw result.reason;
+      const plots = result.value;
       if (plots.length < limit) { done = true; }
       for (const p of plots) {
         if (seenIds.has(p.id)) { done = true; break; }
@@ -113,7 +118,9 @@ export default function ProfilePage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const initialCreator = searchParams.get('creator');
-  const onBack = () => navigate('/');
+  const onBack = () => window.history.state?.idx > 0 ? navigate(-1) : navigate('/');
+  const request = useRef(null);
+  const [plotsError, setPlotsError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
@@ -127,7 +134,7 @@ export default function ProfilePage() {
   const { data: rankingLatest } = useRankingData();
 
   useEffect(() => {
-    if (!data?.profile?.id) return;
+    if (!data?.profile?.id || !data.characters) return;
     const controller = new AbortController();
     const plotIds = (data.characters || []).map(plot => plot.id)
       .filter(id => /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(id)).slice(0, 20);
@@ -197,10 +204,24 @@ export default function ProfilePage() {
     if (initialCreator) {
       fetchData(initialCreator);
     }
+    return () => request.current?.abort();
   }, [initialCreator]);
 
   const fetchData = async (inputStr, forceRefresh = false) => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    const { signal } = controller;
     let id = inputStr.trim();
+    try {
+      const url = new URL(id);
+      if (['zeta-ai.io', 'www.zeta-ai.io'].includes(url.hostname)) {
+        const handle = url.pathname.split('/').find(part => part.startsWith('@'));
+        if (handle) id = decodeURIComponent(handle);
+        else if (url.pathname.includes('/creators/')) id = url.pathname;
+      }
+    } catch { /* 핸들과 UUID는 URL이 아니다. */ }
+    setPlotsError(false);
     setLoading(true); setError(null); setData(null); setCacheInfo(null); setTab('stats'); setHistory(null);
 
     try {
@@ -233,7 +254,7 @@ export default function ProfilePage() {
         if (cachedHandleId && !forceRefresh) {
           id = cachedHandleId;
         } else {
-          const res = await fetch(`/api/resolve-handle?handle=${encodeURIComponent(id)}`);
+          const res = await fetch(`/api/resolve-handle?handle=${encodeURIComponent(id)}`, { signal });
           if (!res.ok) throw new Error('사용자를 찾을 수 없습니다.');
           const fetchedId = (await res.json()).id;
           localStorage.setItem(handleCacheKey, JSON.stringify({ id: fetchedId, ts: Date.now() }));
@@ -248,7 +269,7 @@ export default function ProfilePage() {
 
       // 차단된 사용자 확인
       try {
-        const blockedRes = await fetch(`/api/check-blocked?id=${id}`);
+        const blockedRes = await fetch(`/api/check-blocked?id=${id}`, { signal });
         if (blockedRes.ok) {
           const { blocked } = await blockedRes.json();
           if (blocked) throw new Error('존재하지 않는 사용자입니다.');
@@ -257,6 +278,7 @@ export default function ProfilePage() {
         if (e.message === '존재하지 않는 사용자입니다.') throw e;
       }
 
+      if (signal.aborted) return;
       const cacheKey = CACHE_KEY_PREFIX + id;
       if (!forceRefresh) {
         const cached = localStorage.getItem(cacheKey);
@@ -271,36 +293,42 @@ export default function ProfilePage() {
         }
       }
 
+      const plotsRequest = fetchAllPlots(id, signal).then(
+        plots => ({ plots }),
+        () => ({ plots: null }),
+      );
       const [profileRes, statsRes] = await Promise.all([
-        fetch(`/api/zeta/users/${id}`),
-        fetch(`/api/zeta/creators/${id}/stats`),
+        fetch(`/api/zeta/users/${id}`, { signal }),
+        fetch(`/api/zeta/creators/${id}/stats`, { signal }),
       ]);
       if (!profileRes.ok) throw new Error('사용자를 찾을 수 없습니다.');
       if (!statsRes.ok) throw new Error('통계 정보를 불러올 수 없습니다.');
 
-      const [profile, stats, allPlots] = await Promise.all([
-        profileRes.json(), statsRes.json(), fetchAllPlots(id),
-      ]);
-
+      const [profile, stats] = await Promise.all([profileRes.json(), statsRes.json()]);
+      if (signal.aborted) return;
       if (stats.voicePlaySeconds != null && stats.voicePlayCount == null) {
         stats.voicePlayCount = Math.round(stats.voicePlaySeconds);
-        stats.voicePlayUnit = '초'; // seconds fallback — unit is 초, not 회
+        stats.voicePlayUnit = '초';
       } else {
         stats.voicePlayUnit = '회';
       }
-      // 삭제되거나 비공개된 캐릭터 개수가 통계에 반영되는 문제를 막기 위해 실제 목록과 동기화
-      stats.plotCount = allPlots ? allPlots.length : 0;
-
       if (profile.profileImageUrl) profile.profileImageUrl = proxyImageUrl(profile.profileImageUrl);
+      setData({ profile, stats, characters: null });
+      setLoading(false);
 
-      // --- 백그라운드 랭킹 데이터 수집 시작 ---
-      // 지표는 서버가 제타 API 에서 다시 읽는다. 브라우저는 누구의 것인지만 알려 준다.
       fetch('/api/update-creator', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id })
-      }).catch(err => console.error('[Ranking Update Error]:', err));
-      // --- 백그라운드 랭킹 데이터 수집 끝 ---
+        body: JSON.stringify({ id }),
+        signal,
+      }).catch(err => { if (!signal.aborted) console.error('[Ranking Update Error]:', err); });
+
+      const { plots: allPlots } = await plotsRequest;
+      if (signal.aborted) return;
+      if (!allPlots) {
+        setPlotsError(true);
+        return;
+      }
 
       // 전역 랭킹 필드(trendingRank 등)는 저장하지 않는다. 렌더 시 rankingMap 에서 파생한다.
       const rawCharacters = allPlots.map(p => ({
@@ -321,13 +349,13 @@ export default function ProfilePage() {
         isLongDescriptionPublic: c.isLongDescriptionPublic,
         shortDescription: c.shortDescription,
       }));
-      const finalData = { profile, stats, characters: rawCharacters };
+      const finalData = { profile, stats: { ...stats, plotCount: allPlots.length }, characters: rawCharacters };
       setData(finalData); setCacheInfo(null);
       try { localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), data: { ...finalData, characters: minimalCharacters } })); }
       catch { /* QuotaExceededError 무시 */ }
     } catch (err) {
-      setError(err.message || '오류가 발생했습니다.');
-    } finally { setLoading(false); }
+      if (!signal.aborted) setError(err.message || '오류가 발생했습니다.');
+    } finally { if (!signal.aborted) setLoading(false); }
   };
 
   if (loading) {
@@ -385,12 +413,18 @@ export default function ProfilePage() {
             stats={data.stats}
             characters={characters}
             growthHistory={history}
+            plotsPending={!data.characters}
+            plotsError={plotsError}
+            onShowAchievements={() => setTab('achievements')}
             editing={editingTitle}
             setEditing={setEditingTitle}
             navigation={<Segmented options={TABS} value={tab} onChange={setTab} aria-label="프로필 탭" />}
             onShowCharacters={() => setTab('characters')}
           >
           <Suspense fallback={<div className="flex justify-center py-10"><Loader2 size={24} className="animate-spin" style={{ color: 'var(--fg-3)' }} /></div>}>
+            {!data.characters ? (
+              <p className="eb-panel p-4 t-body" role="status">{plotsError ? <>작품 목록을 불러오지 못했다. <button type="button" className="eb-btn eb-btn-secondary" onClick={() => fetchData(initialCreator, true)}>다시 불러오기</button></> : '작품 목록을 불러오는 중이다.'}</p>
+            ) : <>
             {tab === 'characters' && (
               <div>
                 {rankedCharacters.length > 0 && (
@@ -402,11 +436,12 @@ export default function ProfilePage() {
               </div>
             )}
             {tab === 'stats' && (
-              <StatsTab stats={data.stats} characters={characters} />
+              <><CreatorTagStats characters={characters} tagScores={rankingLatest?.tagScores} /><StatsTab stats={data.stats} characters={characters} /></>
             )}
             {tab === 'achievements' && (
               <AchievementsTab stats={data.stats} characters={characters} />
             )}
+            </>}
           </Suspense>
         </ProfileHeader>
       </main>
