@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { HeartCrack } from 'lucide-react';
-import { computeEarnedTitles } from '../data/badges';
+import { computeEarnedTitles, FIXED_BADGE_IDS } from '../data/badges';
+import { getCreatorBadge } from '../utils/storage';
 import Segmented from './ui/Segmented';
 import './AchievementsTab.css';
 
@@ -132,59 +133,25 @@ function ShatteredCard({ title, blockedBy }) {
   );
 }
 
-function AchievementCard({ title }) {
-  const locked = !title.earned;
+function AchievementCard({ title, equipped }) {
   const progress = title.progress;
-  const pct = progress ? Math.max(0, Math.min(100, Math.round((progress.current / progress.max) * 100))) : null;
+  const pct = title.earned ? 100 : progress ? Math.max(0, Math.min(100, (progress.current / progress.max) * 100)) : 0;
   const desc = title.desc || title.description || '';
   const charCount = title.chars?.length || 0;
+  const state = equipped ? '장착 중' : title.earned ? '획득' : '미달성';
 
   return (
-    <div
-      className="eb-achievement-card flex flex-col gap-2 p-3"
-      style={{
-        borderRadius: 'var(--radius-l)',
-        background: locked ? 'transparent' : 'var(--surface)',
-        border: locked ? '2px dashed var(--line)' : '2px solid var(--accent-ink)',
-      }}
-    >
+    <div className="bc-ach-card eb-achievement-card" data-earned={title.earned || undefined} data-locked={!title.earned || undefined}>
       <div className="flex items-start justify-between gap-2">
-        <span style={{ fontSize: 28, lineHeight: 1, opacity: locked ? 0.45 : 1 }} aria-hidden="true">{title.emoji}</span>
-        <span
-          className="t-label shrink-0"
-          style={{
-            padding: '2px 8px',
-            borderRadius: 'var(--radius-pill)',
-            background: locked ? 'var(--surface-2)' : 'color-mix(in srgb, var(--accent) 22%, transparent)',
-            color: locked ? 'var(--fg-3)' : 'var(--accent-ink)',
-          }}
-        >
-          {locked ? '미달성' : '달성'}
-        </span>
+        <span className="bc-ach-emoji" aria-hidden="true">{title.emoji}</span>
+        <span className="bc-ach-state">{state}</span>
       </div>
-
-      <p className="t-h3 line-clamp-2" style={{ color: locked ? 'var(--fg-2)' : 'var(--fg)' }}>{title.title}</p>
-      {desc && (
-        <p className="t-small line-clamp-3" style={{ color: locked ? 'var(--fg-3)' : 'var(--fg-2)' }}>{desc}</p>
-      )}
-
-      {charCount > 0 && (
-        <span
-          className="t-label self-start"
-          style={{ padding: '2px 8px', borderRadius: 'var(--radius-pill)', background: 'var(--surface-2)', color: 'var(--fg-2)' }}
-        >
-          캐릭터 {charCount}개
-        </span>
-      )}
-
-      {progress && (
-        <div className="flex items-center gap-2 mt-auto pt-1">
-          <div className="flex-1" style={{ height: 6, borderRadius: 'var(--radius-pill)', background: 'var(--surface-2)', overflow: 'hidden' }}>
-            <div style={{ width: `${pct}%`, height: '100%', background: 'var(--accent-edge)' }} />
-          </div>
-          <span className="t-label shrink-0" style={{ color: 'var(--fg-3)' }}>{pct}%</span>
-        </div>
-      )}
+      <p className="t-h3 line-clamp-2" style={{ color: title.earned ? 'var(--fg)' : 'var(--fg-2)' }}>{title.title}</p>
+      {desc && <p className="t-small line-clamp-3" style={{ color: 'var(--fg-3)', minHeight: 36 }}>{desc}{charCount > 0 && ` (${charCount}개)`}</p>}
+      <span className="bc-bar mt-auto" role="progressbar" aria-label={`${title.title} 진행률`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}><span style={{ width: `${pct}%` }} /></span>
+      <span className="t-figure" style={{ fontSize: 15, color: 'var(--fg-2)' }}>
+        {title.earned ? '획득' : progress ? `${progress.current.toLocaleString('ko-KR')} / ${progress.max.toLocaleString('ko-KR')}` : '조건 미충족'}
+      </span>
     </div>
   );
 }
@@ -219,7 +186,7 @@ function TauntableCard({ title, taunt }) {
  * 미달성 그룹 맨 앞에 정렬한다. 반대로 순애보 / 오직 순애만 을 먼저 달성해도 사랑 파괴자는
  * 여전히 달성 가능하므로, 그 경우 사랑 파괴자 카드는 그대로 두고 호버 조롱 메시지만 붙인다.
  */
-export default function AchievementsTab({ stats, characters }) {
+export default function AchievementsTab({ stats, characters, creatorId }) {
   const [category, setCategory] = useState('all');
   const titles = useMemo(
     () => computeEarnedTitles({ characters, stats }),
@@ -240,15 +207,52 @@ export default function AchievementsTab({ stats, characters }) {
     return [...earned, ...blocked, ...normalLocked];
   }, [titles, category, byId]);
 
+  const equippedIds = (() => {
+    // 프로필 상단 대표 칭호(ProfileHeader 의 CreatorPills) 와 같은 규칙이다. 저장값이 없으면 카테고리별 마지막 획득 칭호다.
+    const earnedList = titles.filter(t => t.earned);
+    const earned = new Set(earnedList.map(t => t.id));
+    const lastIn = category => earnedList.filter(t => t.category === category).at(-1)?.id;
+    const defaults = [lastIn('interaction'), lastIn('char_interaction'), lastIn('follower'), ...earnedList.map(t => t.id)].filter(Boolean);
+    const stored = creatorId ? getCreatorBadge(creatorId) : null;
+    const chosen = Array.isArray(stored) ? stored : defaults;
+    return [...new Set([...FIXED_BADGE_IDS, ...chosen])].filter(id => earned.has(id)).slice(0, 3);
+  })();
+  const categoryRows = CATEGORIES.filter(c => c.value !== 'all').map(c => {
+    const list = titles.filter(t => t.category === c.value);
+    return { ...c, got: list.filter(t => t.earned).length, all: list.length };
+  });
+
   return (
-    <div className="flex flex-col gap-4 pb-8">
-      <div className="flex items-baseline gap-1.5">
-        <span className="t-h3">{earnedCount}</span>
-        <span className="t-small" style={{ color: 'var(--fg-2)' }}>/ {totalCount} 달성</span>
+    <div className="flex flex-col gap-6 pb-8">
+      <div className="bc-ach-top">
+        <section className="bc-box" aria-labelledby="ach-categories">
+          <div className="flex items-baseline justify-between gap-3"><h2 id="ach-categories" className="t-h2">카테고리별 획득</h2><span className="t-figure" style={{ fontSize: 30, color: 'var(--accent-ink)' }}>{earnedCount} / {totalCount}</span></div>
+          {categoryRows.map(row => (
+            <div key={row.value} className="bc-catrow">
+              <span className="t-small font-bold">{row.label}</span>
+              <span className="bc-bar"><span style={{ width: `${row.all ? row.got / row.all * 100 : 0}%` }} /></span>
+              <b>{row.got}/{row.all}</b>
+            </div>
+          ))}
+        </section>
+        <section className="bc-box" aria-labelledby="ach-equipped">
+          <div className="flex items-baseline justify-between gap-3"><h2 id="ach-equipped" className="t-h2">장착한 칭호</h2><span className="t-small" style={{ color: 'var(--fg-3)' }}>{equippedIds.length} / 3, 프로필 위 연필 버튼으로 바꿔요</span></div>
+          <div className="bc-slots">
+            {[0, 1, 2].map(i => {
+              const title = byId[equippedIds[i]];
+              return title ? (
+                <div key={i} className="bc-slot"><span className="bc-slot-no">{i + 1}</span><span style={{ fontSize: 30, lineHeight: 1 }} aria-hidden="true">{title.emoji}</span><strong className="t-h3">{title.title}</strong><span className="t-small" style={{ color: 'var(--fg-3)' }}>{title.description || title.desc}</span></div>
+              ) : <div key={i} className="bc-slot" data-empty><span className="t-small">빈 칸</span></div>;
+            })}
+          </div>
+        </section>
       </div>
 
       <div className="eb-scroll-x">
-        <Segmented options={CATEGORIES} value={category} onChange={setCategory} aria-label="칭호 카테고리" />
+        <Segmented options={CATEGORIES.map(c => {
+          const row = categoryRows.find(r => r.value === c.value);
+          return { value: c.value, label: row ? `${c.label} ${row.got}/${row.all}` : `${c.label} ${earnedCount}/${totalCount}` };
+        })} value={category} onChange={setCategory} aria-label="칭호 카테고리" />
       </div>
 
       <div className="grid grid-cols-2 min-[900px]:grid-cols-3 min-[1200px]:grid-cols-4 gap-3">
@@ -257,7 +261,7 @@ export default function AchievementsTab({ stats, characters }) {
           if (blocker) return <ShatteredCard key={t.id} title={t} blockedBy={blocker} />;
           const taunt = getTaunt(t, byId);
           if (taunt) return <TauntableCard key={t.id} title={t} taunt={taunt} />;
-          return <AchievementCard key={t.id} title={t} />;
+          return <AchievementCard key={t.id} title={t} equipped={equippedIds.includes(t.id)} />;
         })}
       </div>
     </div>

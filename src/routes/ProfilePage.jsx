@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { AlertCircle, Loader2, RefreshCw, Archive, ChevronLeft, IdCard } from 'lucide-react';
 import ProfileHeader from '../components/ProfileHeader';
-import SummaryTab from '../components/SummaryTab';
+import CharactersTab from '../components/CharactersTab';
 import ZetaSpotlightCard from '../components/ZetaSpotlightCard';
 import SkeletonUI from '../components/SkeletonUI';
 import ChangelogModal from '../components/ChangelogModal';
@@ -428,21 +428,12 @@ export default function ProfilePage() {
             {!data.characters ? (
               <p className="eb-panel p-4 t-body" role="status">{plotsError ? <>작품 목록을 불러오지 못했어요. <button type="button" className="eb-btn eb-btn-secondary" onClick={() => fetchData(initialCreator, true)}>다시 불러오기</button></> : '작품 목록을 불러오는 중이에요.'}</p>
             ) : <div key={tab} className="eb-page-enter">
-            {tab === 'characters' && (
-              <div>
-                {rankedCharacters.length > 0 && (
-                  <div className="mb-4">
-                    <ZetaSpotlightCard characters={rankedCharacters} />
-                  </div>
-                )}
-                <SummaryTab characters={characters} stats={data.stats} />
-              </div>
-            )}
+            {tab === 'characters' && <>{rankedCharacters.length > 0 && <div className="mb-5"><ZetaSpotlightCard characters={rankedCharacters} /></div>}<CharactersTab characters={characters} /></>}
             {tab === 'stats' && (
               <><CreatorTagStats characters={characters} tagScores={rankingLatest?.tagScores} /><StatsTab stats={data.stats} characters={characters} /></>
             )}
             {tab === 'achievements' && (
-              <AchievementsTab stats={data.stats} characters={characters} />
+              <AchievementsTab stats={data.stats} characters={characters} creatorId={data.profile?.id || data.profile?.username} />
             )}
             </div>}
           </Suspense>
