@@ -9,6 +9,7 @@ import ChangelogModal from '../components/ChangelogModal';
 import { proxyImageUrl, getPlotImageUrl, getPlotImageUrls } from '../utils/imageUtils';
 import BirthdayBanner from '../components/BirthdayBanner';
 import Segmented from '../components/ui/Segmented';
+import Logo from '../components/ui/Logo';
 import ThemeToggle from '../components/ui/ThemeToggle';
 import { useRankingData } from '../hooks/useRankingData';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
@@ -93,7 +94,7 @@ function ProfilePageHeader({ onBack }) {
       <button type="button" onClick={onBack} className="eb-btn-icon" aria-label="뒤로가기">
         <ChevronLeft size={20} strokeWidth={2} />
       </button>
-      <span className="t-h3">EGO-BLOOM</span>
+      <span className="flex items-center"><Logo size={26} onClick={onBack} /></span>
       <div className="flex items-center gap-2">
         <ThemeToggle />
         <button

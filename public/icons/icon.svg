@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0a0a0f"/>
-  <text x="256" y="320" font-family="system-ui, -apple-system, sans-serif" font-size="240" font-weight="900" text-anchor="middle" fill="#a78bfa" letter-spacing="-8">EB</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="#000000"/><g transform="translate(4.8 4.8) scale(0.8)"><polygon points="8,8 42,8 37,13 8,13" fill="#FF6A13"/><polygon points="8,13 13,13 13,40 8,40" fill="#FFFFFF"/><polygon points="13,21.5 34,21.5 29,26.5 13,26.5" fill="#FFFFFF"/><polygon points="13,35 26,35 21,40 13,40" fill="#FFFFFF"/></g></svg>

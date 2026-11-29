@@ -256,3 +256,10 @@ export function formatDate(dateStr) {
 export function formatCompactNumber(number) {
   return formatNumber(number);
 }
+
+/** 팔로워는 1만 이상이면 만 단위로 백의 자리까지 보여 준다. 22,971 은 2.29만이고 올림하지 않는다. */
+export function formatFollowers(count) {
+  if (!Number.isFinite(count)) return '-';
+  if (count < 10000) return count.toLocaleString('ko-KR');
+  return `${(Math.floor(count / 100) / 100).toFixed(2)}만`;
+}

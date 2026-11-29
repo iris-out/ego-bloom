@@ -6,7 +6,7 @@ import { getCreatorTierMeta, formatTierDivision } from '../../design/tiers';
 import { useCreatorRankings } from '../../hooks/useCreatorRankings';
 import Delta from '../ui/Delta';
 import RankMark from '../ui/RankMark';
-import PlayerCard from '../ui/PlayerCard';
+import Top3Cards from './Top3Cards';
 import TierMark from '../ui/TierMark';
 import Num from '../ui/Num';
 
@@ -32,13 +32,6 @@ function deriveTierMeta(creator) {
   const division = getCreatorTier(creator.elo_score ?? 0).subdivision;
   const meta = getCreatorTierMeta(tierKey);
   return { tierKey: tierKey === 'unranked' ? undefined : tierKey, division, label: formatTierDivision(meta, division) };
-}
-
-function creatorStats(creator) {
-  return [
-    { label: '대화량', value: creator.plot_interaction_count ?? 0 },
-    { label: '팔로워', value: creator.follower_count ?? 0 },
-  ];
 }
 
 // ── 일반 랭킹 행 (rank 4+ 또는 후속 페이지 전체) ──────────────
@@ -99,18 +92,6 @@ function CreatorRow({ creator, globalRank, onClick }) {
       </div>
     </button>
   );
-}
-
-function Podium({ creators, onSelect }) {
-  return <div className="creator-podium" aria-label="상위 3위 제작자">
-    {creators.map((creator, index) => <PlayerCard key={creator.id}
-      name={creator.nickname} handle={creator.handle}
-      avatarUrl={creator.profile_image_url ? proxyThumbnailUrl(creator.profile_image_url, 160) : null}
-      tier={deriveTierMeta(creator).tierKey} division={deriveTierMeta(creator).division}
-      eloRaw={creator.elo_score} stats={creatorStats(creator)} rank={index + 1}
-      onClick={() => onSelect(creator.handle || creator.id)}
-    ><div className="mt-2"><Delta value={creator.rank_change} format={n => `${n}위`} /></div></PlayerCard>)}
-  </div>;
 }
 
 export default function CreatorRankingList() {
@@ -176,7 +157,7 @@ export default function CreatorRankingList() {
       </div>
 
       <div key={page} className="eb-page-enter flex flex-col gap-4">
-        {showPodium && <Podium creators={podiumCreators} onSelect={goToProfile} />}
+        {showPodium && <Top3Cards creators={podiumCreators} onSelect={goToProfile} height={280} />}
 
         <div className="eb-panel overflow-hidden">
           {listCreators.map((creator, i) => (
