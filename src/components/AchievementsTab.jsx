@@ -180,7 +180,7 @@ function AchievementCard({ title }) {
       {progress && (
         <div className="flex items-center gap-2 mt-auto pt-1">
           <div className="flex-1" style={{ height: 6, borderRadius: 'var(--radius-pill)', background: 'var(--surface-2)', overflow: 'hidden' }}>
-            <div style={{ width: `${pct}%`, height: '100%', background: 'var(--accent)' }} />
+            <div style={{ width: `${pct}%`, height: '100%', background: 'var(--accent-edge)' }} />
           </div>
           <span className="t-label shrink-0" style={{ color: 'var(--fg-3)' }}>{pct}%</span>
         </div>

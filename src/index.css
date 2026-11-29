@@ -2,7 +2,7 @@
 @import "./design/ink-linen.css";
 
 /* ==========================================================================
-   Ink & Linen 디자인 시스템
+   EGO-BLOOM 디자인 시스템
    ========================================================================== */
 
 @font-face {
@@ -26,18 +26,20 @@
 
 :root {
   color-scheme: light;
-  --bg: #f4f5f0;
-  --surface: #fffef8;
-  --surface-2: #e8ece9;
-  --line: #cbd7d3;
-  --fg: #19343d;
-  --fg-2: #49616a;
-  --fg-3: #597179;
-  --accent: #256987;
-  --accent-fg: #ffffff;
-  --accent-ink: #256987;
-  --accent-edge: #256987;
-  --accent-soft: #e2f0f3;
+  --bg: #f0f1f3;
+  --surface: #ffffff;
+  --board: #20252c;
+  --on-board: #f5f7fa;
+  --surface-2: #e5e7eb;
+  --line: #d9dce1;
+  --fg: #171b21;
+  --fg-2: #414953;
+  --fg-3: #565f6b;
+  --accent: #b4d6ff;
+  --accent-fg: #102842;
+  --accent-ink: #24548e;
+  --accent-edge: #4875ab;
+  --accent-soft: #d7e8ff;
   --up: #23764c;
   --down: #b33d49;
   --warn: #946222;
@@ -61,7 +63,7 @@
   --scrim: rgb(18 37 43 / .46);
   --radius-s: 4px;
   --radius-m: 8px;
-  --radius-l: 10px;
+  --radius-l: 12px;
   --radius-pill: 999px;
   --border-w: 1px;
   --frame-w: 1px;
@@ -80,20 +82,23 @@
   --medal-bronze-shine: #fff3e6;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root:not([data-theme]) {
   color-scheme: dark;
-  --bg: #17252a;
-  --surface: #203238;
-  --surface-2: #2b4248;
-  --line: #426068;
-  --fg: #e9f5f4;
-  --fg-2: #c2d8d8;
-  --fg-3: #abc8c8;
-  --accent: #8ad4df;
-  --accent-fg: #173138;
-  --accent-ink: #8ad4df;
-  --accent-edge: #8ad4df;
-  --accent-soft: #2b525b;
+  --bg: #141618;
+  --surface: #212429;
+  --board: #0d0f11;
+  --on-board: #f5f7fa;
+  --surface-2: #2b2f35;
+  --line: #424850;
+  --fg: #f3f5f8;
+  --fg-2: #c6ccd5;
+  --fg-3: #aeb7c3;
+  --accent: #a9ceff;
+  --accent-fg: #142740;
+  --accent-ink: #a9ceff;
+  --accent-edge: #a9ceff;
+  --accent-soft: #293d55;
   --up: #86d5aa;
   --down: #ffa2ad;
   --warn: #e7bc7a;
@@ -106,39 +111,9 @@
   --t-grandmaster: #e29bc0;
   --t-champion: #f2947f;
   --shadow-overlay: 0 16px 40px rgb(0 0 0 / .35);
-  --scrim: rgb(6 18 22 / .68);
+  --scrim: rgb(3 9 23 / .72);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-  color-scheme: dark;
-  --bg: #17252a;
-  --surface: #203238;
-  --surface-2: #2b4248;
-  --line: #426068;
-  --fg: #e9f5f4;
-  --fg-2: #c2d8d8;
-  --fg-3: #abc8c8;
-  --accent: #8ad4df;
-  --accent-fg: #173138;
-  --accent-ink: #8ad4df;
-  --accent-edge: #8ad4df;
-  --accent-soft: #2b525b;
-  --up: #86d5aa;
-  --down: #ffa2ad;
-  --warn: #e7bc7a;
-  --t-bronze: #d69b76;
-  --t-silver: #b8c9d2;
-  --t-gold: #e8c76e;
-  --t-platinum: #81c7b9;
-  --t-diamond: #8cbbe3;
-  --t-master: #c3a1e3;
-  --t-grandmaster: #e29bc0;
-  --t-champion: #f2947f;
-  --shadow-overlay: 0 16px 40px rgb(0 0 0 / .35);
-  --scrim: rgb(6 18 22 / .68);
-  }
-}
 
 ::selection { background: var(--accent); color: var(--accent-fg); }
 :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
@@ -230,7 +205,7 @@
 
   body {
     font-family: var(--font-sans);
-    background: transparent;
+    background: var(--bg);
     color: var(--fg);
     line-height: 1.4;
     min-height: 100vh;

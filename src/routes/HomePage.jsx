@@ -150,7 +150,6 @@ function BellList({ banners, onNavigate }) {
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const searchContainer = useRef(null);
   const pendingSearch = useRef(null);
   const { status: serverStatus, message: serverMessage } = useServerStatus();
   const [showChangelogModal, setShowChangelogModal] = useState(false);
@@ -204,7 +203,7 @@ export default function HomePage() {
       {/* ===== 헤더: 56 고정, sticky, 하단 1px 라인 ===== */}
       <header
         className="home-header sticky z-30"
-        style={{ top: 'var(--pwa-banner-h, 0px)', height: 56, background: 'var(--bg)', borderBottom: '1px solid var(--line)' }}
+        style={{ top: 'var(--pwa-banner-h, 0px)', height: 56, background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}
       >
         <div className="max-w-[1200px] mx-auto h-full px-4 flex items-center gap-5">
           <button
@@ -250,7 +249,7 @@ export default function HomePage() {
               {SERVER_LABEL[serverStatus]}
             </span>
 
-            <ThemeToggle className="hidden sm:inline-flex" />
+            <ThemeToggle />
 
             {/* 메뉴: 데스크톱은 다이얼로그, 640 미만은 하단 시트(Modal 이 알아서 전환) */}
             <button type="button" className="eb-btn-icon" onClick={() => setMenuOpen(true)} aria-label="메뉴">
@@ -262,11 +261,11 @@ export default function HomePage() {
 
       {/* ===== 콘텐츠 ===== */}
       <div className="flex-1 flex flex-col max-w-[1200px] w-full mx-auto px-4 py-5 pb-28 sm:pb-10">
-        <div className="w-full sm:max-w-md mb-4" ref={searchContainer}>
+        <div className="w-full sm:max-w-md mb-4">
           <SearchPill allowed={hasAgreedToWarning} onRequestAgreement={openWarningModal} />
         </div>
         {activeTab !== 0 && <div className="page-intro"><h1>{TABS[activeTab].label}</h1><p>{['', '지금 주목받는 캐릭터와 순위 변화를 살펴본다.', '제작자의 공개 지표와 ELO를 함께 읽는다.', '어떤 이야기가 사랑받고 있는지 살펴본다.', '관심 있는 제작자의 다음 기록을 이어서 본다.'][activeTab]}</p></div>}
-        {activeTab === 0 && <MainHall rankingData={rankingData} focusTag={focusTag} error={rankingError} onShowRankings={() => setActiveTab(2)} onSearch={() => searchContainer.current?.querySelector('input')?.focus()} />}
+        {activeTab === 0 && <MainHall rankingData={rankingData} focusTag={focusTag} error={rankingError} onShowRankings={() => setActiveTab(2)} onShowTop={() => setActiveTab(1)} />}
         {activeTab === 1 && <PlotRankingList rankingData={rankingData} />}
         {activeTab === 2 && <div className="flex flex-col gap-4"><MonthlyHallOfFame /><CreatorRankingList /></div>}
         {activeTab === 3 && (
@@ -313,7 +312,7 @@ export default function HomePage() {
         })}
       </nav>
 
-      {/* ===== 메뉴: 테마 토글 + PWA 설치 + 부가 메뉴 + 공지 ===== */}
+      {/* ===== 메뉴: PWA 설치 + 부가 메뉴 + 공지 ===== */}
       <Modal open={menuOpen} onClose={() => setMenuOpen(false)} title="메뉴">
         <div className="flex flex-col gap-4 -mt-2">
           <div className="flex items-center justify-between">
@@ -321,7 +320,6 @@ export default function HomePage() {
               <span className="rounded-full inline-block mr-1.5" style={{ width: 8, height: 8, background: SERVER_DOT[serverStatus] }} />
               {SERVER_LABEL[serverStatus]}
             </span>
-            <ThemeToggle />
           </div>
 
           <div className="flex flex-col" style={{ border: '1px solid var(--line)', borderRadius: 'var(--radius-m)', overflow: 'hidden' }}>
