@@ -1,17 +1,17 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useHomeEntryState } from '../../hooks/useHomeEntryState';
 import { Camera } from 'lucide-react';
-import { PlotTopCard, PlotRow } from './PlotRankingItem';
 import FilterDropdown from './FilterDropdown';
 import Segmented from '../ui/Segmented';
 import Num from '../ui/Num';
 import Delta from '../ui/Delta';
 import { proxyThumbnailUrl } from '../../utils/imageUtils';
+import { formatNumber, getCharacterTier } from '../../utils/tierCalculator';
+import { characterZetaUrl } from '../../utils/tagCharacters';
 
 const SUB_TABS = ['트렌딩', '베스트', '신작'];
 const DATA_KEYS = { '트렌딩': 'trendingPlots', '베스트': 'bestPlots', '신작': 'newPlots' };
 const SUB_TAB_OPTIONS = SUB_TABS.map((t) => ({ value: t, label: t }));
-const LIST_COL_OPTIONS = [{ value: 1, label: '1열' }, { value: 2, label: '2열' }];
 
 const LOAD_STEPS = [30, 30, 40]; // 30 → +30 → +40
 
@@ -34,6 +34,66 @@ function applyFilter(plots, sortBy, direction) {
     return 0;
   });
   return direction === '오름차순' ? sorted.reverse() : sorted;
+}
+
+/** 수집 구간 안의 대화 증가다. 서버가 준 interactionDelta 가 없으면 시간별 표본의 처음과 끝을 뺀다. */
+function plotGrowth(plot) {
+  const history = plot.interactionHistory || [];
+  const delta = plot.interactionDelta ?? (history.length > 1 ? plot.interactionCount - history[0] : 0);
+  const base = plot.interactionCount - delta;
+  return { delta: delta > 0 ? delta : 0, rate: delta > 0 && base > 0 ? delta / base : 0 };
+}
+
+const percent = rate => `+${(rate * 100).toFixed(2)}%`;
+
+function TopTiles({ plots }) {
+  if (!plots.length) return null;
+  const rows = plots.map(plot => ({ plot, ...plotGrowth(plot) }));
+  const first = [...plots].sort((a, b) => a.rank - b.rank)[0];
+  const most = rows.reduce((a, b) => (b.delta > a.delta ? b : a));
+  const fastest = rows.reduce((a, b) => (b.rate > a.rate ? b : a));
+  const sum = rows.reduce((total, row) => total + row.delta, 0);
+  const tiles = [
+    { label: '1위 대화 수', value: first.interactionCount.toLocaleString('ko-KR'), sub: `${first.name} / ${first.creatorNickname || first.creatorHandle || '제타'}`, hot: true },
+    { label: '가장 많이 늘었다', value: `+${most.delta.toLocaleString('ko-KR')}`, sub: most.plot.name },
+    { label: '증가율 최고', value: percent(fastest.rate), sub: fastest.plot.name },
+    { label: '표시 구간 증가 합', value: `+${formatNumber(sum)}`, sub: `${plots.length}개 캐릭터` },
+  ];
+  return (
+    <div className="bc-tiles">
+      {tiles.map(tile => (
+        <div key={tile.label} className="bc-tile" data-hot={tile.hot || undefined}>
+          <span>{tile.label}</span><strong>{tile.value}</strong><small>{tile.sub}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Top100Row({ plot, maxDelta }) {
+  const { delta, rate } = plotGrowth(plot);
+  const tier = getCharacterTier(plot.interactionCount || 0);
+  const tags = (plot.hashtags || []).filter(Boolean).slice(0, 2);
+  return (
+    <a className="bc-t100-row eb-row" data-top={plot.rank <= 3 || undefined} href={characterZetaUrl(plot.id) || undefined} target="_blank" rel="noopener noreferrer">
+      <span className="bc-t100-rank">{plot.rank}</span>
+      <span className="bc-t100-thumb" style={{ '--rar': `var(--c-${tier.key})` }}>{plot.imageUrl && <img src={proxyThumbnailUrl(plot.imageUrl, 120)} alt="" loading="lazy" />}</span>
+      <span className="bc-t100-name">
+        <strong>{plot.name}</strong>
+        <span className="bc-t100-meta">
+          <span>{plot.creatorNickname || plot.creatorHandle}</span>
+          {plot.rankChange === null && <span className="bc-delta">NEW</span>}
+          {tags.map(tag => <span key={tag} className="bc-tag">#{tag}</span>)}
+        </span>
+      </span>
+      <span className="bc-t100-count">{plot.interactionCount.toLocaleString('ko-KR')}</span>
+      <span className="bc-t100-grow">
+        <span className="bc-bar"><span style={{ width: `${maxDelta ? Math.round(delta / maxDelta * 100) : 0}%` }} /></span>
+        <b>{delta ? `+${delta.toLocaleString('ko-KR')}` : '-'}</b>
+      </span>
+      <span className="bc-t100-rate">{rate ? percent(rate) : '-'}</span>
+    </a>
+  );
 }
 
 function formatKST(isoStr) {
@@ -340,7 +400,6 @@ export default function PlotRankingList({ rankingData }) {
   const [filter, setFilter] = useHomeEntryState('plotFilter', { sortBy: '순위', direction: '내림차순' });
   const [stepIndex, setStepIndex] = useHomeEntryState('plotStep', 0);
   const [capturing, setCapturing] = useState(false);
-  const [listCols, setListCols] = useState(2);
   const sentinelRef = useRef(null);
   const snapshotRef = useRef(null);
   const loadingRef = useRef(false);
@@ -349,6 +408,7 @@ export default function PlotRankingList({ rankingData }) {
 
   const displayCount = getDisplayCount(stepIndex);
   const visiblePlots = plots.slice(0, displayCount);
+  const maxDelta = useMemo(() => Math.max(0, ...plots.map(plot => plotGrowth(plot).delta)), [plots]);
   const hasMore = displayCount < plots.length && stepIndex < LOAD_STEPS.length - 1;
 
   const snapshotStats = useMemo(() => ({
@@ -442,9 +502,6 @@ export default function PlotRankingList({ rankingData }) {
 
         {/* 우측: (lg) 1열/2열 토글 + 스냅샷 버튼 + 정렬 */}
         <div className="flex items-center gap-2">
-          <div className="hidden lg:block">
-            <Segmented options={LIST_COL_OPTIONS} value={listCols} onChange={setListCols} aria-label="리스트 열 수" />
-          </div>
           <button
             type="button"
             onClick={captureSnapshot}
@@ -493,25 +550,11 @@ export default function PlotRankingList({ rankingData }) {
         </div>
       ) : (
         <>
-          {/* 모바일은 세 열로 나누어 첫 화면의 이미지 높이를 줄인다. */}
-          {visiblePlots.length > 0 && (
-            <div className="plot-grid">
-              {visiblePlots.slice(0, 10).map((plot, i) => (
-                <PlotTopCard key={plot.id} plot={plot} rank={plot.rank} priority={i === 0} />
-              ))}
-            </div>
-          )}
-
-          {/* 11위~ 리스트 — 하나의 패널, lg 에서만 1열/2열 토글 */}
-          {visiblePlots.length > 10 && (
-            <div className="eb-panel overflow-hidden">
-              <div className={listCols === 2 ? 'flex flex-col lg:grid lg:grid-cols-2' : 'flex flex-col'}>
-                {visiblePlots.slice(10).map((plot) => (
-                  <PlotRow key={plot.id} plot={plot} rank={plot.rank} />
-                ))}
-              </div>
-            </div>
-          )}
+          <TopTiles plots={plots} />
+          <div className="bc-t100 mt-4">
+            <div className="bc-t100-row bc-t100-head" aria-hidden="true"><span>RANK</span><span /><span>캐릭터</span><span className="text-right">대화 수</span><span>수집 구간 증가</span><span className="text-right">증가율</span></div>
+            {visiblePlots.map(plot => <Top100Row key={plot.id} plot={plot} maxDelta={maxDelta} />)}
+          </div>
 
           {/* 무한 스크롤 센티넬 */}
           {hasMore && (

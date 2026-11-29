@@ -207,7 +207,13 @@
     padding-bottom: env(safe-area-inset-bottom);
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
+    /* 한글 단어 중간에서 줄이 끊기지 않게 하고, 긴 영문과 URL 만 강제로 자른다. */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
+
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
 
   a { color: inherit; text-decoration: none; }
   button { font-family: inherit; cursor: pointer; border: none; background: none; }
