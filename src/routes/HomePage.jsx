@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Database, Lock, BarChart2, Hash, Trophy, Star, History, Clapperboard,
-  Bell, Globe, Menu as MenuIcon, Megaphone, Download, Search,
+  Database, BarChart2, Hash, Trophy, Star, History, Clapperboard,
+  Bell, Globe, Menu as MenuIcon, Megaphone, Download,
 } from 'lucide-react';
 import { useServerStatus } from '../hooks/useServerStatus';
 import { usePwaInstall } from '../hooks/usePwaInstall';
+import { useHomeEntryState, useHomeScrollRestoration } from '../hooks/useHomeEntryState';
 import { useRankingData } from '../hooks/useRankingData';
 import { triggerInstall } from '../lib/pwaInstall';
 import ChangelogModal from '../components/ChangelogModal';
@@ -20,6 +21,7 @@ import TagTrendCards from '../components/home/TagTrendCards';
 import MainHall from '../components/home/MainHall';
 import PlotRankingList from '../components/home/PlotRankingList';
 import CreatorRankingList from '../components/home/CreatorRankingList';
+import MonthlyHallOfFame from '../components/home/MonthlyHallOfFame';
 import FavoritesPanel from '../components/home/FavoritesPanel';
 
 const TABS = [
@@ -81,31 +83,6 @@ function bannerUrl(banner) {
     return `https://zeta-ai.io${local}`;
   }
   return null;
-}
-
-/**
- * 검색 필드다. 검색 가이드라인에 동의하기 전에는 필드 대신 동의 버튼을 보여준다.
- * HomePage 렌더 도중 선언하면 매 렌더마다 리마운트되므로 모듈 스코프로 뺐다.
- * @param {object} props
- * @param {boolean} props.hasAgreed
- * @param {() => void} props.onRequestAgreement
- * @param {boolean} [props.suggestionsAbove]
- * @param {string} [props.className]
- */
-function SearchField({ hasAgreed, onRequestAgreement, suggestionsAbove = false, className = '' }) {
-  if (!hasAgreed) {
-    return (
-      <button
-        type="button"
-        onClick={onRequestAgreement}
-        className={`eb-btn eb-btn-secondary w-full ${className}`}
-      >
-        <Lock size={14} strokeWidth={2} />
-        검색 가이드라인에 동의하기
-      </button>
-    );
-  }
-  return <SearchPill suggestionsAbove={suggestionsAbove} className={className} />;
 }
 
 function Popover({ open, onClose, align = 'right', children }) {
@@ -173,6 +150,8 @@ function BellList({ banners, onNavigate }) {
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const searchContainer = useRef(null);
+  const pendingSearch = useRef(null);
   const { status: serverStatus, message: serverMessage } = useServerStatus();
   const [showChangelogModal, setShowChangelogModal] = useState(false);
   const [showDataModal, setShowDataModal] = useState(false);
@@ -180,11 +159,11 @@ export default function HomePage() {
   const [hasAgreedToWarning, setHasAgreedToWarning] = useState(
     () => localStorage.getItem('ego-bloom-warning-agreed') === 'true',
   );
-  const [activeTab, setActiveTab] = useState(0);
+  const [activeTab, setActiveTab] = useHomeEntryState('tab', 0);
+  useHomeScrollRestoration();
   const [focusTag, setFocusTag] = useState(null);
   const [bellOpen, setBellOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const { canInstall: canInstallApp, installed: isInstalled } = usePwaInstall();
   const { data: rankingData, error: rankingError } = useRankingData();
   const banners = useBanners();
@@ -203,11 +182,17 @@ export default function HomePage() {
     setActiveTab(0);
   };
 
-  const openWarningModal = () => setShowWarningModal(true);
+  const openWarningModal = search => {
+    pendingSearch.current = search;
+    setShowWarningModal(true);
+  };
 
   const closeWarningModal = () => {
-    setHasAgreedToWarning(localStorage.getItem('ego-bloom-warning-agreed') === 'true');
+    const agreed = localStorage.getItem('ego-bloom-warning-agreed') === 'true';
+    setHasAgreedToWarning(agreed);
     setShowWarningModal(false);
+    if (agreed) pendingSearch.current?.();
+    pendingSearch.current = null;
   };
 
   return (
@@ -242,11 +227,6 @@ export default function HomePage() {
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
-            {/* 데스크톱: 검색 필드 220 */}
-            <div className="hidden xl:block" style={{ width: 220 }}>
-              <SearchField hasAgreed={hasAgreedToWarning} onRequestAgreement={openWarningModal} />
-            </div>
-
             {/* 공지 벨 - 데스크톱 전용, 모바일은 메뉴 시트에 접힌다 */}
             <div className="hidden sm:block relative">
               <button type="button" className="eb-btn-icon relative" onClick={() => setBellOpen((v) => !v)} aria-label="공지">
@@ -272,11 +252,6 @@ export default function HomePage() {
 
             <ThemeToggle className="hidden sm:inline-flex" />
 
-            {/* 모바일: 검색 아이콘 */}
-            <button type="button" className="eb-btn-icon xl:hidden" onClick={() => setMobileSearchOpen(true)} aria-label="검색">
-              <Search size={17} strokeWidth={2} />
-            </button>
-
             {/* 메뉴: 데스크톱은 다이얼로그, 640 미만은 하단 시트(Modal 이 알아서 전환) */}
             <button type="button" className="eb-btn-icon" onClick={() => setMenuOpen(true)} aria-label="메뉴">
               <MenuIcon size={17} strokeWidth={2} />
@@ -287,10 +262,13 @@ export default function HomePage() {
 
       {/* ===== 콘텐츠 ===== */}
       <div className="flex-1 flex flex-col max-w-[1200px] w-full mx-auto px-4 py-5 pb-28 sm:pb-10">
+        <div className="w-full sm:max-w-md mb-4" ref={searchContainer}>
+          <SearchPill allowed={hasAgreedToWarning} onRequestAgreement={openWarningModal} />
+        </div>
         {activeTab !== 0 && <div className="page-intro"><h1>{TABS[activeTab].label}</h1><p>{['', '지금 주목받는 캐릭터와 순위 변화를 살펴본다.', '제작자의 공개 지표와 ELO를 함께 읽는다.', '어떤 이야기가 사랑받고 있는지 살펴본다.', '관심 있는 제작자의 다음 기록을 이어서 본다.'][activeTab]}</p></div>}
-        {activeTab === 0 && <MainHall rankingData={rankingData} focusTag={focusTag} error={rankingError} onShowRankings={() => setActiveTab(2)} onSearch={() => setMobileSearchOpen(true)} />}
+        {activeTab === 0 && <MainHall rankingData={rankingData} focusTag={focusTag} error={rankingError} onShowRankings={() => setActiveTab(2)} onSearch={() => searchContainer.current?.querySelector('input')?.focus()} />}
         {activeTab === 1 && <PlotRankingList rankingData={rankingData} />}
-        {activeTab === 2 && <CreatorRankingList />}
+        {activeTab === 2 && <div className="flex flex-col gap-4"><MonthlyHallOfFame /><CreatorRankingList /></div>}
         {activeTab === 3 && (
           <TagTrendCards
             tagScores={rankingData?.tagScores ?? null}
@@ -334,15 +312,6 @@ export default function HomePage() {
           );
         })}
       </nav>
-
-      {/* ===== 모바일 검색 시트 ===== */}
-      <Modal open={mobileSearchOpen} onClose={() => setMobileSearchOpen(false)} title="검색">
-        <SearchField
-          hasAgreed={hasAgreedToWarning}
-          onRequestAgreement={() => { setMobileSearchOpen(false); openWarningModal(); }}
-          suggestionsAbove={false}
-        />
-      </Modal>
 
       {/* ===== 메뉴: 테마 토글 + PWA 설치 + 부가 메뉴 + 공지 ===== */}
       <Modal open={menuOpen} onClose={() => setMenuOpen(false)} title="메뉴">

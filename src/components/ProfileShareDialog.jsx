@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
-import { toBlob } from 'html-to-image';
 import { formatNumber } from '../utils/tierCalculator';
 import Modal from './ui/Modal';
 
-export default function ProfileShareDialog({ open, onClose, profile, tierLabel, rank, highlights }) {
+export default function ProfileShareDialog({ open, onClose, profile, tierLabel, rank, highlights, onShowRecap }) {
   const [metric, setMetric] = useState('total');
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
@@ -20,7 +19,7 @@ export default function ProfileShareDialog({ open, onClose, profile, tierLabel, 
     setSaving(true);
     setMessage('');
     try {
-      await document.fonts.ready;
+      const [{ toBlob }] = await Promise.all([import('html-to-image'), document.fonts.ready]);
       const blob = await toBlob(cardRef.current, { pixelRatio: 2, backgroundColor: getComputedStyle(cardRef.current).backgroundColor });
       if (!blob) throw new Error('Image generation failed');
       const url = URL.createObjectURL(blob);
@@ -63,6 +62,7 @@ export default function ProfileShareDialog({ open, onClose, profile, tierLabel, 
         <div className="creator-share-options">{options.map(option => <button key={option.id} type="button" aria-pressed={metric === option.id} disabled={option.value == null} onClick={() => setMetric(option.id)}>{option.label}</button>)}</div>
         <button type="button" className="eb-btn eb-btn-primary" onClick={saveImage} disabled={saving}>{saving ? '저장 중' : '이미지 저장'}</button>
         <button type="button" className="eb-btn eb-btn-secondary" onClick={copyLink}>링크 복사</button>
+        {onShowRecap && <button type="button" className="eb-btn eb-btn-secondary" onClick={onShowRecap}>리캡 카드</button>}
         {message && <p className="creator-share-message" role="status">{message}</p>}
       </div>
     </div>
