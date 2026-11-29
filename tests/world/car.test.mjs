@@ -144,7 +144,7 @@ test('건물에 부딪히면 터지지 않고 막히며 전투 차량은 AI 차�
   const blocked = drive({ ...home, speed: 40 }, { throttle: 1 }, 120, [building]);
   assert.equal(blocked.phase, 'drive');
   assert.equal(blocked.speed, 0);
-  assert.match(blocked.message, /막혔다/);
+  assert.match(blocked.message, /막혔어요/);
   assert.equal(carStatus(blocked).gear, 1, '막히면 1단으로 돌아간다');
   assert.equal(carStatus(blocked).rpm, 800, '막히면 공회전으로 내려간다');
 

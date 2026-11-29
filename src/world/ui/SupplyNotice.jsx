@@ -25,6 +25,6 @@ export default function SupplyNotice({ status = {} }) {
 
   return <div className="wui-supply" role="status">
     <PackageOpen size={15} aria-hidden="true" />
-    <span><b>{parts.join(' · ')}</b>활주로에 착륙하면 자동으로 충전된다</span>
+    <span><b>{parts.join(' · ')}</b>활주로에 착륙하면 자동으로 충전돼요</span>
   </div>;
 }

@@ -161,7 +161,7 @@ export function guardInput(state, extent, input = {}) {
       roll: clamp(-offset * 0.9, -0.62, 0.62),
       yaw: clamp(-offset * 0.35, -0.45, 0.45),
     },
-    message: '비행 구역 이탈 · 자동으로 도시 안쪽으로 선회합니다',
+    message: '비행 구역 이탈 · 자동으로 도시 안쪽으로 선회해요',
   };
 }
 
@@ -171,7 +171,7 @@ export function onRunway(state, extent) {
 }
 
 function crash(state) {
-  return {...state,phase:'crashed',speed:0,throttle:0,crashElapsed:0,message:'충돌 · 3초 후 활주로로 돌아갑니다'};
+  return {...state,phase:'crashed',speed:0,throttle:0,crashElapsed:0,message:'충돌 · 3초 후 활주로로 돌아가요'};
 }
 
 export function stepFlight(previous, input = {}, delta = 0, extent = 180, buildings=[], plane = 'jet') {
@@ -182,7 +182,7 @@ export function stepFlight(previous, input = {}, delta = 0, extent = 180, buildi
   if(state.phase==='crashed') {
     state.crashElapsed=(state.crashElapsed||0)+Math.max(0,finite(delta));
     if(state.crashElapsed>=3-1e-9)return createFlightState(extent, plane);
-    state.message=`충돌 · ${Math.ceil(3-state.crashElapsed)}초 후 활주로로 돌아갑니다`;
+    state.message=`충돌 · ${Math.ceil(3-state.crashElapsed)}초 후 활주로로 돌아가요`;
     return state;
   }
   const guard = state.phase === 'airborne' ? guardInput(state, extent, input) : { active: false, input, message: null };
@@ -212,8 +212,8 @@ export function stepFlight(previous, input = {}, delta = 0, extent = 180, buildi
     }
     state.boost = boosting;
     if (hasOverdrive(plane)) state.overdrive = overdrive;
-    if (dry) state.message = '연료 소진 · 착륙하면 급유된다';
-    else if (state.message === '연료 소진 · 착륙하면 급유된다') state.message = '';
+    if (dry) state.message = '연료 소진 · 착륙하면 급유돼요';
+    else if (state.message === '연료 소진 · 착륙하면 급유돼요') state.message = '';
   }
   // 항력은 속도의 제곱에 붙고, 기수를 들면 유도항력이 더해진다.
   // 지상에서 브레이크를 잡으면 항력이 크게 늘어난다. 공중에서는 무시한다.

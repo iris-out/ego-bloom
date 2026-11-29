@@ -60,7 +60,6 @@ export const BADGE_DEFINITIONS = [
   { id: 'fantasy',   emoji: '🗡️', title: '판타지',      description: '판타지·마법·기사 등',    desc: '#판타지, #마법, #기사, #마왕 등 태그 보유', color: 'indigo',  category: 'tag' },
   { id: 'cyber',     emoji: '⚡', title: '사펑',         description: '사이버펑크',              desc: '#사이버펑크 태그 보유',                     color: 'gradient',category: 'tag' },
   { id: 'mesu',      emoji: '🩷', title: '허접',         description: '메스가키·소악마·도발',     desc: '#메스가키, #소악마, #도발 태그 보유',       color: 'pink',    category: 'tag' },
-  { id: 'unlimit',   emoji: '🔮', title: '언리밋',       description: 'Unlimited 설정',          desc: 'Unlimited 설정된 캐릭터 보유',              color: 'violet',  category: 'tag' },
   { id: 'furry',     emoji: '🐾', title: '털',           description: '퍼리·수인',               desc: '#퍼리, #수인 태그 보유',                    color: 'amber',   category: 'tag' },
   { id: 'obsessive', emoji: '👀', title: '집착광',       description: '집착 태그 5개+',          desc: '#집착 태그 캐릭터 5개 이상 제작',           color: 'violet',  category: 'tag' },
   { id: 'purelove',  emoji: '💘', title: '오직 순애만',  description: 'NTR 없이 순애 5개+',      desc: 'NTR 없이 #순애 캐릭터 5개 이상',           color: 'pink',    category: 'tag' },
@@ -194,7 +193,6 @@ export function computeEarnedTitles(input) {
   const hasSunae = tagSet.has('순애');
   const ntrTags = ['ntr', 'ntl', '뺏기', '빼앗기', '뺏김', '빼앗김'];
   const hasNtr = ntrTags.some(t => tagSet.has(t));
-  const unlimitedChars = characters.filter(c => c.unlimitedAllowed);
   const sunaeChars = charsWithTag(characters, '순애');
 
   // ─── BADGE_DEFINITIONS 빠른 접근용 맵 (id → definition) ───
@@ -337,7 +335,6 @@ export function computeEarnedTitles(input) {
 
   // ─── 복구: 정의됐으나 list.push 누락으로 표시되지 않던 배지 ───
   list.push({ id: 'mesu',    emoji: D('mesu').emoji,    title: D('mesu').title,    desc: D('mesu').desc ?? '',    color: 'pink',   earned: mesuChars.length > 0,    chars: mesuChars });
-  list.push({ id: 'unlimit', emoji: D('unlimit').emoji, title: D('unlimit').title, desc: D('unlimit').desc ?? '', color: 'violet', earned: unlimitedChars.length > 0, chars: unlimitedChars.map(c => c.name) });
   const furryChars = charsWithAnyTag(characters, ['퍼리', '수인']);
   list.push({ id: 'furry',   emoji: D('furry').emoji,   title: D('furry').title,   desc: D('furry').desc ?? '',   color: 'amber',  earned: furryChars.length > 0,   chars: furryChars });
   const obsessiveChars = charsWithTag(characters, '집착');

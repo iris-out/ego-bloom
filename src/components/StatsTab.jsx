@@ -124,12 +124,6 @@ function AdvancedGaugeCard({ advanced }) {
   if (!advanced) return null;
   const items = [
     {
-      label: '언리밋 비율',
-      value: `${advanced.freedomRatio.toFixed(1)}%`,
-      pct: Math.min(100, advanced.freedomRatio),
-      desc: '무제한 대화 허용 캐릭터 비율',
-    },
-    {
       label: '매혹도',
       value: advanced.loyaltyRatio.toFixed(1),
       pct: Math.min(100, (advanced.loyaltyRatio / 200) * 100),
@@ -145,7 +139,7 @@ function AdvancedGaugeCard({ advanced }) {
   return (
     <div className="mb-4">
       <p className="t-label mb-2" style={{ color: 'var(--fg-2)' }}>심화 지표</p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {items.map(item => (
           <div key={item.label} className="eb-tile">
             <p className="t-small" style={{ color: 'var(--fg-2)' }}>{item.label}</p>
@@ -177,8 +171,6 @@ export default function StatsTab({ stats, characters }) {
 
   const advanced = useMemo(() => {
     if (!stats || !characters || characters.length === 0) return null;
-    const unlimitedCount = characters.filter(c => c.unlimitedAllowed).length;
-    const freedomRatio = (unlimitedCount / characters.length) * 100;
     const followers = stats.followerCount || 0;
     const loyaltyRatio = followers / characters.length;
     const totalInteractions = stats.plotInteractionCount || 0;
@@ -188,7 +180,7 @@ export default function StatsTab({ stats, characters }) {
       const top2 = (sorted[0]?.interactionCount || 0) + (sorted[1]?.interactionCount || 0);
       blockbusterRatio = (top2 / totalInteractions) * 100;
     }
-    return { freedomRatio, loyaltyRatio, blockbusterRatio };
+    return { loyaltyRatio, blockbusterRatio };
   }, [stats, characters]);
 
   const hashtagRadarData = useMemo(() => {

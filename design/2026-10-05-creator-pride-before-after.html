@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EGO-BLOOM 제작자 프로필 Before / After</title>
+  <style>
+    @font-face { font-family: TheJamsil; src: url('../public/fonts/TheJamsil-Medium.woff2') format('woff2'); font-weight: 500; }
+    @font-face { font-family: TheJamsil; src: url('../public/fonts/TheJamsil-Bold.woff2') format('woff2'); font-weight: 700; }
+    :root { color-scheme: dark; --bg:#080f21; --surface:#111f38; --surface-2:#192c49; --line:#334c70; --fg:#edf4ff; --fg-2:#c0d1e9; --fg-3:#9eb5d4; --accent:#8fbdff; --accent-soft:#1a345b; --up:#86d5aa; --master:#c3a1e3; --gold:#e8c76e; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font-family:Pretendard,system-ui,sans-serif; }
+    button { font:inherit; }
+    .sheet { max-width:1610px; margin:auto; padding:40px 34px 68px; }
+    .sheet-head { display:flex; align-items:end; justify-content:space-between; gap:28px; margin-bottom:26px; }
+    .sheet-head h1 { font:700 32px/1.2 TheJamsil,sans-serif; margin:0 0 9px; letter-spacing:-.04em; }
+    .sheet-head p { margin:0; color:var(--fg-2); font-size:14px; line-height:1.6; }
+    .sample { border:1px solid var(--line); border-radius:6px; padding:9px 12px; color:var(--fg-3); white-space:nowrap; font-size:12px; }
+    .comparison { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start; }
+    .board-heading { display:flex; align-items:center; gap:11px; margin-bottom:12px; }
+    .board-heading .step { display:grid; place-items:center; width:31px; height:31px; border-radius:6px; font:700 15px TheJamsil; background:var(--surface-2); border:1px solid var(--line); }
+    .board-heading h2 { margin:0; font:700 19px TheJamsil; }
+    .board-heading p { margin:0 0 0 auto; color:var(--fg-3); font-size:12px; }
+    .after-board .step { color:#0b2041; background:var(--accent); border-color:var(--accent); }
+    .app { min-height:870px; border:1px solid var(--line); border-radius:11px; overflow:hidden; background:var(--bg); }
+    .appbar { height:55px; padding:0 23px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); background:var(--surface); }
+    .appbar .brand { font:700 18px TheJamsil; letter-spacing:-.03em; }
+    .appbar .side { font-size:12px; color:var(--fg-3); }
+    .appbar .ghost { color:var(--fg); background:transparent; border:1px solid var(--line); border-radius:5px; padding:7px 11px; cursor:pointer; }
+    .screen { padding:23px; }
+    .eyebrow { font-size:11px; color:var(--fg-3); letter-spacing:.04em; }
+    .section-title { margin:0 0 12px; font:700 16px TheJamsil; }
+    .muted { color:var(--fg-3); }
+    .accent { color:var(--accent); }
+    .up { color:var(--up); }
+    .before-top { display:grid; grid-template-columns:240px minmax(0,1fr); gap:14px; }
+    .panel { border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+    .before-player { padding:17px; min-height:318px; }
+    .identity { display:flex; align-items:center; gap:12px; }
+    .avatar { width:56px; height:56px; flex:none; border-radius:8px; display:grid; place-items:center; background:var(--accent-soft); border:1px solid var(--line); color:var(--accent); font:700 25px TheJamsil; }
+    .identity strong { display:block; font:700 16px TheJamsil; }
+    .identity small { display:block; margin-top:4px; color:var(--fg-3); font-size:11px; }
+    .tier-line { margin-top:25px; display:flex; align-items:center; gap:8px; color:var(--master); font-size:13px; font-weight:700; }
+    .tier-mini { width:24px; height:24px; clip-path:polygon(50% 0%,93% 24%,93% 76%,50% 100%,7% 76%,7% 24%); background:var(--master); color:#17213c; display:grid; place-items:center; font:700 13px TheJamsil; }
+    .elo { margin:15px 0 18px; display:flex; align-items:baseline; gap:5px; }
+    .elo strong { font:700 31px TheJamsil; }
+    .elo span { color:var(--fg-3); font-size:12px; }
+    .progress-copy { display:flex; justify-content:space-between; font-size:11px; color:var(--fg-3); }
+    .progress { height:7px; margin:8px 0 13px; border-radius:20px; background:var(--surface-2); overflow:hidden; }
+    .progress i { display:block; width:69%; height:100%; background:var(--accent); }
+    .before-player .save { display:block; width:100%; margin-top:18px; padding:10px; border:1px solid var(--line); border-radius:5px; text-align:center; font-size:12px; color:var(--fg-2); }
+    .before-stats { min-width:0; }
+    .before-stats .panel { padding:18px; }
+    .before-stats h3 { margin:0 0 13px; font:700 15px TheJamsil; }
+    .before-statgrid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .stat-tile { background:var(--surface-2); border:1px solid var(--line); border-radius:5px; padding:10px; }
+    .stat-tile span { display:block; color:var(--fg-3); font-size:11px; }
+    .stat-tile strong { display:block; margin-top:4px; font:700 19px TheJamsil; }
+    .stat-tile em { display:block; margin-top:4px; color:var(--up); font-size:11px; font-style:normal; }
+    .facts { display:flex; flex-wrap:wrap; gap:7px 14px; margin:13px 0; color:var(--fg-3); font-size:11px; }
+    .facts b { color:var(--fg-2); margin-left:3px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { border:1px solid var(--line); background:var(--surface-2); border-radius:30px; padding:6px 9px; color:var(--fg-2); font-size:11px; }
+    .top-plots { margin-top:17px; padding:18px; }
+    .plot-trio { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .plot-mini { min-width:0; display:flex; align-items:center; gap:8px; }
+    .cover { width:35px; height:42px; flex:none; border:1px solid var(--line); border-radius:4px; display:grid; place-items:center; background:#33466a; color:var(--fg-2); font:700 14px TheJamsil; }
+    .cover.a { background:#394066; }.cover.b { background:#264b60; }.cover.c { background:#4a365b; }
+    .plot-mini strong { display:block; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .plot-mini small { display:block; margin-top:3px; color:var(--fg-3); font-size:10px; }
+    .tabs { display:flex; gap:7px; margin:20px 0 14px; }
+    .tabs span { padding:8px 15px; border:1px solid var(--line); border-radius:5px; font-size:12px; color:var(--fg-3); }
+    .tabs span:first-child { background:var(--accent-soft); color:var(--accent); border-color:var(--accent); }
+    .before-chart { padding:18px; height:220px; }
+    .before-chart .bars { height:112px; display:flex; align-items:end; gap:5px; padding-top:8px; border-bottom:1px solid var(--line); }
+    .before-chart .bars i { flex:1; height:var(--h); background:#456585; border-radius:2px 2px 0 0; }
+    .after-hero { border:1px solid var(--line); border-radius:9px; background:var(--surface); overflow:hidden; }
+    .hero-top { display:flex; align-items:start; justify-content:space-between; gap:14px; padding:19px 20px 17px; }
+    .after-hero .avatar { width:62px; height:62px; font-size:29px; }
+    .hero-name { font:700 21px TheJamsil; margin:0; }
+    .hero-name small { display:block; margin-top:4px; color:var(--fg-3); font:400 11px system-ui; }
+    .crest { flex:none; width:65px; height:70px; }
+    .hero-center { padding:2px 20px 17px; display:flex; align-items:end; justify-content:space-between; gap:10px; }
+    .hero-center .label { display:block; color:var(--fg-2); font-size:12px; }
+    .hero-center .big { display:block; margin-top:5px; font:700 clamp(37px,4vw,55px)/1.05 TheJamsil; letter-spacing:-.055em; white-space:nowrap; }
+    .hero-center .unit { margin-left:5px; font-size:15px; letter-spacing:0; color:var(--fg-2); }
+    .hero-center .right { text-align:right; padding-bottom:5px; }
+    .hero-center .right strong { display:block; color:var(--master); font:700 18px TheJamsil; }
+    .hero-center .right span { display:block; margin-top:5px; color:var(--fg-3); font-size:11px; }
+    .hero-metrics { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); }
+    .hero-metrics div { padding:13px 14px; min-width:0; border-right:1px solid var(--line); }
+    .hero-metrics div:last-child { border-right:0; }
+    .hero-metrics span { display:block; color:var(--fg-3); font-size:10px; }
+    .hero-metrics strong { display:block; margin-top:5px; font:700 17px TheJamsil; white-space:nowrap; }
+    .hero-metrics small { display:block; margin-top:3px; color:var(--fg-3); font-size:10px; }
+    .badge-strip { display:flex; align-items:center; gap:10px; margin:12px 0 17px; padding:9px 10px; border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:5px; background:var(--surface-2); }
+    .badge-list { display:flex; flex:1; flex-wrap:wrap; gap:7px; min-width:0; }
+    .badge-pill { display:inline-flex; align-items:center; gap:5px; padding:6px 10px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--fg-2); font-size:11px; white-space:nowrap; }
+    .badge-pill span { font-size:14px; line-height:1; }
+    .badge-edit { display:grid; place-items:center; flex:none; width:31px; height:31px; padding:0; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--fg-2); cursor:pointer; }
+    .badge-edit:hover { border-color:var(--accent); color:var(--accent); }
+    .after-grid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:12px; }
+    .after-grid .panel { min-width:0; padding:16px; }
+    .panel-head { display:flex; align-items:baseline; justify-content:space-between; gap:7px; margin-bottom:11px; }
+    .panel-head h3 { margin:0; font:700 15px TheJamsil; }
+    .panel-head span { color:var(--fg-3); font-size:10px; white-space:nowrap; }
+    .growth-number { display:flex; align-items:baseline; gap:7px; }
+    .growth-number strong { font:700 27px TheJamsil; color:var(--up); }
+    .growth-number span { font-size:11px; color:var(--fg-3); }
+    .growth-svg { width:100%; height:86px; margin-top:6px; overflow:visible; }
+    .growth-svg .gridline { stroke:var(--line); stroke-width:1; }
+    .growth-svg .line { fill:none; stroke:var(--up); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+    .growth-svg circle { fill:var(--up); }
+    .trend-note { margin:3px 0 0; font-size:10px; color:var(--fg-3); }
+    .growth-row { display:flex; align-items:center; justify-content:space-between; gap:5px; border-top:1px solid var(--line); padding-top:9px; margin-top:8px; font-size:11px; }
+    .growth-row strong { color:var(--fg-2); }
+    .growth-row span { color:var(--up); font-weight:700; }
+    .winner-row { display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid var(--line); }
+    .winner-row:first-of-type { border-top:0; }
+    .winner-row .cover { width:29px; height:34px; font-size:11px; }
+    .winner-row .name { flex:1; min-width:0; }
+    .winner-row .name strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11px; }
+    .winner-row .name small { color:var(--fg-3); font-size:10px; }
+    .winner-row .delta { color:var(--up); white-space:nowrap; font-size:11px; font-weight:700; }
+    .tag-panel { padding:15px 16px; margin-top:12px; }
+    .tag-layout { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .tag-row { display:flex; align-items:center; justify-content:space-between; gap:5px; padding:6px 0; border-top:1px solid var(--line); font-size:11px; }
+    .tag-row b { color:var(--fg-2); }.tag-row span { color:var(--up); }
+    .share-dialog { width:min(470px,calc(100vw - 24px)); max-width:none; padding:20px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--fg); box-shadow:0 16px 40px rgb(0 0 0 / .35); }
+    .share-dialog:not([open]) { display:none; }
+    .share-dialog::backdrop { background:rgb(3 9 23 / .72); }
+    .badge-dialog { width:min(420px,calc(100vw - 24px)); max-width:none; padding:20px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--fg); box-shadow:0 16px 40px rgb(0 0 0 / .35); }
+    .badge-dialog:not([open]) { display:none; }
+    .badge-dialog::backdrop { background:rgb(3 9 23 / .72); }
+    .badge-count { margin:0 0 12px; color:var(--fg-3); font-size:12px; }
+    .badge-picker { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .badge-choice { display:flex; align-items:center; gap:7px; min-width:0; padding:11px; border:1px solid var(--line); border-radius:6px; background:var(--surface-2); color:var(--fg-2); text-align:left; font-size:12px; cursor:pointer; }
+    .badge-choice[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); color:var(--fg); }
+    .badge-choice span { font-size:16px; }
+    .badge-apply { display:block; width:100%; margin-top:16px; padding:10px; border:0; border-radius:5px; background:var(--accent); color:#0b2041; font-size:12px; font-weight:700; cursor:pointer; }
+    .badge-apply:disabled { opacity:.45; cursor:not-allowed; }
+    .share-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:17px; }
+    .share-head h3 { margin:0; font:700 15px TheJamsil; }
+    .share-head button { background:transparent; border:1px solid var(--line); border-radius:5px; padding:6px 10px; color:var(--fg-2); font-size:11px; cursor:pointer; }
+    .share-content { display:grid; grid-template-columns:197px 1fr; gap:13px; align-items:start; }
+    .share-card { width:100%; aspect-ratio:4/5; border:2px solid var(--master); border-radius:8px; background:var(--surface); padding:11px; display:flex; flex-direction:column; }
+    .share-options { min-height:246px; }
+    .share-card .brand { font:700 11px TheJamsil; color:var(--master); }
+    .share-card .share-name { margin-top:12px; font:700 15px TheJamsil; }
+    .share-card .share-handle { color:var(--fg-3); font-size:9px; margin-top:3px; }
+    .share-card .share-tier { color:var(--master); font-size:10px; margin-top:9px; }
+    .share-card .share-value { font:700 24px TheJamsil; margin-top:5px; white-space:nowrap; }
+    .share-card .share-value small { font:400 10px system-ui; color:var(--fg-3); }
+    .share-card .share-foot { margin-top:auto; padding-top:8px; border-top:1px solid var(--line); color:var(--fg-2); font-size:9px; }
+    .share-options { display:flex; flex-direction:column; gap:7px; }
+    .metric-buttons { display:flex; flex-wrap:wrap; gap:5px; }
+    .metric-buttons button { border:1px solid var(--line); color:var(--fg-2); background:var(--surface-2); padding:7px 8px; border-radius:5px; font-size:10px; cursor:pointer; }
+    .metric-buttons button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); border-color:var(--accent); }
+    .share-options p { color:var(--fg-3); font-size:10px; line-height:1.5; margin:1px 0 0; }
+    .download { margin-top:auto; width:100%; padding:9px 10px; background:var(--accent); border:0; border-radius:5px; color:#0b2041; text-align:center; font-size:11px; font-weight:700; }
+    .readout { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:20px; }
+    .readout div { border-top:1px solid var(--line); padding:11px 2px 0; }
+    .readout b { font:700 12px TheJamsil; color:var(--accent); }
+    .readout p { margin:5px 0 0; color:var(--fg-2); font-size:11px; line-height:1.55; }
+    .mobile-label { margin:35px 0 12px; font:700 19px TheJamsil; }
+    .mobile-gallery { display:grid; grid-template-columns:360px 360px; gap:22px; justify-content:center; }
+    .phone { width:360px; border:1px solid var(--line); border-radius:19px; overflow:hidden; background:var(--bg); }
+    .phone .screen { padding:16px; }
+    .phone .appbar { padding:0 16px; }
+    .phone .hero-center .big { font-size:42px; }
+    .phone .hero-center .right strong { font-size:14px; }
+    .phone .after-grid { grid-template-columns:1fr; }
+    .phone .tag-panel { display:none; }
+    .phone .hero-metrics strong { font-size:14px; }
+    .phone .hero-metrics div { padding:11px 8px; }
+    .phone .badge-strip { align-items:start; }
+    .phone .before-top { grid-template-columns:1fr; }
+    .phone .before-player { min-height:0; }
+    .phone .top-plots,.phone .tabs,.phone .before-chart { display:none; }
+    .mobile-caption { color:var(--fg-3); font-size:12px; text-align:center; margin:8px 0 0; }
+    @media (max-width:1000px) { .comparison { grid-template-columns:1fr; } .app { min-height:0; } .sheet { padding:25px 16px 50px; } .mobile-gallery { grid-template-columns:1fr; justify-items:center; } }
+    @media (max-width:540px) { .sheet-head { display:block; }.sheet-head h1 { font-size:25px; }.sample { display:inline-block; margin-top:15px; }.board-heading p { font-size:10px; }.screen { padding:14px; }.before-top { grid-template-columns:1fr; }.before-player { min-height:0; }.after-grid { grid-template-columns:1fr; }.hero-center .big { font-size:39px; }.hero-center .right strong { font-size:13px; }.hero-metrics strong { font-size:14px; }.hero-metrics div { padding:11px 8px; }.share-content { grid-template-columns:170px 1fr; }.share-options { min-height:213px; }.mobile-gallery { display:none; }.readout { grid-template-columns:1fr; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; } }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="sheet-head">
+      <div><h1>제작자 프로필</h1><p>Before / After 레이아웃 비교</p></div>
+      <span class="sample">시안용 예시 수치와 계정</span>
+    </header>
+    <div class="comparison">
+      <section class="before-board" aria-label="Before 디자인">
+        <div class="board-heading"><span class="step">01</span><h2>Before</h2><p>현재 정보 구조를 간략화한 시안</p></div>
+        <div class="app">
+          <div class="appbar"><span class="brand">EGO-BLOOM</span><span class="side">링크 복사 <span class="ghost">CARD</span></span></div>
+          <div class="screen">
+            <div class="before-top">
+              <article class="panel before-player">
+                <div class="identity"><span class="avatar">M</span><span><strong>미라</strong><small>@mira_story</small></span></div>
+                <div class="tier-line"><span class="tier-mini">M</span>마스터 IV</div>
+                <div class="elo"><strong>24,580</strong><span>ELO</span></div>
+                <div class="progress-copy"><span>마스터 III까지</span><span>3,420 ELO</span></div><div class="progress"><i></i></div>
+                <div class="muted" style="font-size:11px">공개 제작자 랭킹 32위</div>
+                <span class="save">즐겨찾기에 저장</span>
+              </article>
+              <div class="before-stats">
+                <div class="panel"><h3>성장 기록</h3><div class="before-statgrid">
+                  <div class="stat-tile"><span>대화</span><strong>1,280만</strong><em>전일 +12.4만</em></div>
+                  <div class="stat-tile"><span>팔로워</span><strong>8,420</strong><em>전일 +38</em></div>
+                  <div class="stat-tile"><span>ELO</span><strong>24,580</strong><em>전일 +120</em></div>
+                  <div class="stat-tile"><span>플롯</span><strong>84개</strong><em>전일 +1</em></div>
+                </div></div>
+                <div class="facts"><span>창작 여정 <b>892일째</b></span><span>플롯당 대화 <b>15.2만</b></span><span>음성 재생 <b>6.8만</b></span></div>
+                <div class="chips"><span class="chip">백만 대화의 제작자</span><span class="chip">이야기 수집가</span><span class="chip">순애 장인</span></div>
+              </div>
+            </div>
+            <div class="panel top-plots"><h3 class="section-title">함께 쌓아온 이야기</h3><div class="plot-trio">
+              <div class="plot-mini"><span class="cover a">별</span><span><strong>별이 내리는 밤</strong><small>340만 대화</small></span></div>
+              <div class="plot-mini"><span class="cover b">봄</span><span><strong>봄의 끝에서</strong><small>210만 대화</small></span></div>
+              <div class="plot-mini"><span class="cover c">문</span><span><strong>닫힌 문의 너머</strong><small>140만 대화</small></span></div>
+            </div></div>
+            <div class="tabs"><span>통계</span><span>업적</span><span>플롯</span></div>
+            <div class="panel before-chart"><h3 class="section-title">창작 활동</h3><div class="bars"><i style="--h:32%"></i><i style="--h:51%"></i><i style="--h:26%"></i><i style="--h:73%"></i><i style="--h:61%"></i><i style="--h:91%"></i><i style="--h:48%"></i><i style="--h:67%"></i><i style="--h:55%"></i><i style="--h:85%"></i><i style="--h:76%"></i><i style="--h:98%"></i></div><p class="muted" style="font-size:11px">제작 활동과 장르 분포를 아래에서 확인한다.</p></div>
+          </div>
+        </div>
+      </section>
+      <section class="after-board" aria-label="After 디자인">
+        <div class="board-heading"><span class="step">02</span><h2>After</h2><p>주요 지표와 공유 버튼</p></div>
+        <div class="app">
+          <div class="appbar"><span class="brand">EGO-BLOOM</span><span class="side">플롯 분석 <button type="button" class="ghost" id="open-share">공유</button></span></div>
+          <div class="screen">
+            <article class="after-hero">
+              <div class="hero-top"><div class="identity"><span class="avatar">M</span><h3 class="hero-name">미라<small>@mira_story</small></h3></div><svg class="crest" viewBox="0 0 72 78" role="img" aria-label="마스터 티어 문장"><path d="M36 2 66 18 66 57 36 76 6 57 6 18Z" fill="#25345a" stroke="#c3a1e3" stroke-width="2"/><path d="M16 31 25 42 36 25 47 42 56 31 51 53 21 53Z" fill="#c3a1e3"/><path d="M23 59H49" stroke="#c3a1e3" stroke-width="2"/></svg></div>
+              <div class="hero-center"><div><span class="label">총 대화</span><strong class="big">1,280만<span class="unit">회</span></strong></div><div class="right"><strong>마스터 IV</strong><span>제작자 랭킹 32위</span></div></div>
+              <div class="hero-metrics"><div><span>7일 증가</span><strong class="up">+82.4만</strong><small>스냅샷 기준</small></div><div><span>100만 대화 플롯</span><strong>3개</strong><small>공개 플롯 기준</small></div><div><span>최고 플롯</span><strong>340만</strong><small>별이 내리는 밤</small></div></div>
+            </article>
+            <div class="badge-strip"><div class="badge-list"><span class="badge-pill"><span aria-hidden="true">🎬</span>천만관객</span><span class="badge-pill"><span aria-hidden="true">🎩</span>해트트릭</span><span class="badge-pill"><span aria-hidden="true">🌠</span>대스타</span></div><button type="button" class="badge-edit" data-open-badges aria-label="대표 칭호 편집" title="대표 칭호 편집"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button></div>
+            <div class="after-grid">
+              <section class="panel"><div class="panel-head"><h3>대화 증가</h3><span>최근 7일</span></div><div class="growth-number"><strong>+82.4만</strong></div><svg class="growth-svg" viewBox="0 0 280 88" aria-label="최근 7일 대화 증가 추이"><path class="gridline" d="M0 72H280M0 39H280"/><path class="line" d="M6 74 50 65 93 70 136 49 179 53 222 28 274 13"/><circle cx="274" cy="13" r="4"/></svg><div class="growth-row"><strong>팔로워</strong><span>+248명</span></div></section>
+              <section class="panel"><div class="panel-head"><h3>플롯별 증가</h3><span>최근 7일</span></div>
+                <div class="winner-row"><span class="cover a">별</span><span class="name"><strong>별이 내리는 밤</strong><small>누적 340만</small></span><span class="delta">+31만</span></div>
+                <div class="winner-row"><span class="cover b">봄</span><span class="name"><strong>봄의 끝에서</strong><small>누적 210만</small></span><span class="delta">+22만</span></div>
+                <div class="winner-row"><span class="cover c">문</span><span class="name"><strong>닫힌 문의 너머</strong><small>누적 140만</small></span><span class="delta">+14만</span></div>
+                <p class="trend-note" style="margin-top:11px">나머지 플롯 합계 +15.4만</p>
+              </section>
+            </div>
+            <section class="panel tag-panel"><div class="panel-head"><h3>태그와 활동</h3><span>TOP 100 표본</span></div><div class="tag-layout"><div><div class="tag-row"><b>#순애</b><span>48시간 점수 상승</span></div><div class="tag-row"><b>#학원</b><span>신작 12개 진입</span></div></div><div><div class="tag-row"><b>최근 수정</b><span>플롯 2개</span></div><div class="tag-row"><b>새 플롯</b><span>3일 전 출시</span></div></div></div></section>
+          </div>
+        </div>
+        <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title">
+          <div class="share-head"><h3 id="share-title">공유 카드</h3><button type="button" id="close-share">닫기</button></div><div class="share-content">
+              <div class="share-card" aria-label="공유 카드 미리보기"><span class="brand">EGO-BLOOM</span><strong class="share-name">미라</strong><span class="share-handle">@mira_story</span><span class="share-tier">마스터 IV, 제작자 랭킹 32위</span><strong class="share-value" id="share-value">1,280만 <small>총 대화</small></strong><span class="share-foot">100만 대화 플롯 3개<br>2026.10.05 기준</span></div>
+              <div class="share-options"><span class="eyebrow">대표 수치</span><div class="metric-buttons"><button type="button" aria-pressed="true" data-value="1,280만" data-label="총 대화">총 대화</button><button type="button" aria-pressed="false" data-value="+82.4만" data-label="7일 증가">7일 증가</button><button type="button" aria-pressed="false" data-value="3개" data-label="100만 대화 플롯">100만 플롯</button></div><span class="download">이미지 저장</span></div>
+          </div>
+        </dialog>
+        <dialog class="badge-dialog" id="badge-dialog" aria-labelledby="badge-title">
+          <div class="share-head"><h3 id="badge-title">대표 칭호 편집</h3><button type="button" id="close-badges">닫기</button></div>
+          <p class="badge-count" id="badge-count" role="status">3 / 3 선택</p>
+          <div class="badge-picker">
+            <button type="button" class="badge-choice" data-id="10m" data-emoji="🎬" data-title="천만관객" aria-pressed="true"><span aria-hidden="true">🎬</span>천만관객</button>
+            <button type="button" class="badge-choice" data-id="hattrick" data-emoji="🎩" data-title="해트트릭" aria-pressed="true"><span aria-hidden="true">🎩</span>해트트릭</button>
+            <button type="button" class="badge-choice" data-id="follower_5k" data-emoji="🌠" data-title="대스타" aria-pressed="true"><span aria-hidden="true">🌠</span>대스타</button>
+            <button type="button" class="badge-choice" data-id="platinum" data-emoji="💿" data-title="플래티넘 디스크" aria-pressed="false"><span aria-hidden="true">💿</span>플래티넘 디스크</button>
+            <button type="button" class="badge-choice" data-id="sunae" data-emoji="💕" data-title="순애보" aria-pressed="false"><span aria-hidden="true">💕</span>순애보</button>
+            <button type="button" class="badge-choice" data-id="oneyear" data-emoji="🎂" data-title="벌써 1년" aria-pressed="false"><span aria-hidden="true">🎂</span>벌써 1년</button>
+          </div>
+          <button type="button" class="badge-apply" id="apply-badges">적용</button>
+        </dialog>
+      </section>
+    </div>
+    <div class="readout"><div><b>대표 지표</b><p>총 대화, 티어, 순위, 100만 대화 플롯 수를 먼저 보여준다.</p></div><div><b>집계 기준</b><p>7일 증가량은 스냅샷에서 계산한다. 기록이 없으면 값을 비운다.</p></div><div><b>공유 카드</b><p>대표 수치 하나와 기준일을 표시한다.</p></div></div>
+    <h2 class="mobile-label">모바일 첫 화면 비교</h2>
+    <div class="mobile-gallery">
+      <div><div class="phone"><div class="appbar"><span class="brand">EGO-BLOOM</span><span class="side">CARD</span></div><div class="screen"><div class="before-top"><article class="panel before-player"><div class="identity"><span class="avatar">M</span><span><strong>미라</strong><small>@mira_story</small></span></div><div class="tier-line"><span class="tier-mini">M</span>마스터 IV</div><div class="elo"><strong>24,580</strong><span>ELO</span></div><div class="progress-copy"><span>마스터 III까지</span><span>3,420 ELO</span></div><div class="progress"><i></i></div><div class="muted" style="font-size:11px">공개 제작자 랭킹 32위</div><span class="save">즐겨찾기에 저장</span></article><div class="before-stats"><div class="panel"><h3>성장 기록</h3><div class="before-statgrid"><div class="stat-tile"><span>대화</span><strong>1,280만</strong><em>전일 +12.4만</em></div><div class="stat-tile"><span>팔로워</span><strong>8,420</strong><em>전일 +38</em></div><div class="stat-tile"><span>ELO</span><strong>24,580</strong><em>전일 +120</em></div><div class="stat-tile"><span>플롯</span><strong>84개</strong><em>전일 +1</em></div></div></div></div></div></div></div><p class="mobile-caption">Before: 대표 수치가 두 영역에 분산된다.</p></div>
+      <div><div class="phone"><div class="appbar"><span class="brand">EGO-BLOOM</span><span class="side">공유</span></div><div class="screen"><article class="after-hero"><div class="hero-top"><div class="identity"><span class="avatar">M</span><h3 class="hero-name">미라<small>@mira_story</small></h3></div><svg class="crest" viewBox="0 0 72 78" aria-hidden="true"><path d="M36 2 66 18 66 57 36 76 6 57 6 18Z" fill="#25345a" stroke="#c3a1e3" stroke-width="2"/><path d="M16 31 25 42 36 25 47 42 56 31 51 53 21 53Z" fill="#c3a1e3"/></svg></div><div class="hero-center"><div><span class="label">총 대화</span><strong class="big">1,280만<span class="unit">회</span></strong></div><div class="right"><strong>마스터 IV</strong><span>32위</span></div></div><div class="hero-metrics"><div><span>7일 증가</span><strong class="up">+82.4만</strong></div><div><span>100만 플롯</span><strong>3개</strong></div><div><span>최고 플롯</span><strong>340만</strong></div></div></article><div class="badge-strip"><div class="badge-list"><span class="badge-pill"><span aria-hidden="true">🎬</span>천만관객</span><span class="badge-pill"><span aria-hidden="true">🎩</span>해트트릭</span><span class="badge-pill"><span aria-hidden="true">🌠</span>대스타</span></div><button type="button" class="badge-edit" data-open-badges aria-label="대표 칭호 편집" title="대표 칭호 편집"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button></div><div class="after-grid"><section class="panel"><div class="panel-head"><h3>대화 증가</h3><span>최근 7일</span></div><div class="growth-number"><strong>+82.4만</strong></div><svg class="growth-svg" viewBox="0 0 280 88" aria-hidden="true"><path class="gridline" d="M0 72H280M0 39H280"/><path class="line" d="M6 74 50 65 93 70 136 49 179 53 222 28 274 13"/></svg></section></div></div></div><p class="mobile-caption">After: 총 대화와 티어가 첫 화면에 보인다.</p></div>
+    </div>
+  </main>
+  <script>
+    const shareDialog = document.querySelector('#share-dialog');
+    const openShare = document.querySelector('#open-share');
+    openShare.addEventListener('click', () => shareDialog.showModal());
+    document.querySelector('#close-share').addEventListener('click', () => shareDialog.close());
+    shareDialog.addEventListener('close', () => openShare.focus());
+    const buttons = document.querySelectorAll('.metric-buttons button');
+    const value = document.querySelector('#share-value');
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      value.innerHTML = `${button.dataset.value} <small>${button.dataset.label}</small>`;
+    }));
+
+    const badgeDialog = document.querySelector('#badge-dialog');
+    const badgeChoices = [...badgeDialog.querySelectorAll('.badge-choice')];
+    const badgeCount = document.querySelector('#badge-count');
+    const applyBadges = document.querySelector('#apply-badges');
+    let selectedBadges = ['10m', 'hattrick', 'follower_5k'];
+    let badgeTrigger = null;
+
+    function updateBadgePicker() {
+      const count = badgeChoices.filter((choice) => choice.getAttribute('aria-pressed') === 'true').length;
+      badgeCount.textContent = `${count} / 3 선택`;
+      applyBadges.disabled = count !== 3;
+    }
+
+    document.querySelectorAll('[data-open-badges]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        badgeTrigger = trigger;
+        badgeChoices.forEach((choice) => choice.setAttribute('aria-pressed', String(selectedBadges.includes(choice.dataset.id))));
+        updateBadgePicker();
+        badgeDialog.showModal();
+      });
+    });
+    document.querySelector('#close-badges').addEventListener('click', () => badgeDialog.close());
+    badgeDialog.addEventListener('close', () => badgeTrigger?.focus());
+    badgeChoices.forEach((choice) => choice.addEventListener('click', () => {
+      const selected = choice.getAttribute('aria-pressed') === 'true';
+      const count = badgeChoices.filter((item) => item.getAttribute('aria-pressed') === 'true').length;
+      if (!selected && count === 3) return;
+      choice.setAttribute('aria-pressed', String(!selected));
+      updateBadgePicker();
+    }));
+    applyBadges.addEventListener('click', () => {
+      const choices = badgeChoices.filter((choice) => choice.getAttribute('aria-pressed') === 'true');
+      selectedBadges = choices.map((choice) => choice.dataset.id);
+      document.querySelectorAll('.badge-list').forEach((list) => {
+        list.replaceChildren(...choices.map((choice) => {
+          const pill = document.createElement('span');
+          pill.className = 'badge-pill';
+          const emoji = document.createElement('span');
+          emoji.setAttribute('aria-hidden', 'true');
+          emoji.textContent = choice.dataset.emoji;
+          pill.append(emoji, choice.dataset.title);
+          return pill;
+        }));
+      });
+      badgeDialog.close();
+    });
+  </script>
+</body>
+</html>

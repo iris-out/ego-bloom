@@ -153,7 +153,7 @@ export default function ContributionGraph({ characters }) {
       <div className="eb-scroll-x flex justify-center">
         <svg width={svgW} height={svgH} style={{ flexShrink: 0 }}>
           {months.map(({ week, label }) => (
-            <text key={`m-${week}`} x={week * CELL} y={9} fill="var(--fg-3)" fontSize={9} className="t-small">
+            <text key={`m-${week}`} x={week * CELL} y={9} fill="var(--fg-3)" fontSize={10} className="t-small">
               {label}
             </text>
           ))}

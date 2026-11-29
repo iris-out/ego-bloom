@@ -35,7 +35,7 @@ export default function MainHall({ rankingData, focusTag, onShowRankings, onShow
           </div>
           <button type="button" onClick={onShowTop}>TOP 100 보기</button>
         </div>
-        {error ? <p role="status">캐릭터 랭킹을 불러오지 못했다. <button type="button" onClick={() => location.reload()}>다시 불러오기</button></p>
+        {error ? <p role="status">캐릭터 랭킹을 불러오지 못했어요. <button type="button" onClick={() => location.reload()}>다시 불러오기</button></p>
           : !rankingData ? <div className="bloom-score-grid eb-skel" role="status" aria-label="캐릭터 랭킹 불러오는 중">{Array.from({ length: 5 }, (_, i) => <div className="bloom-score eb-bone" key={i} />)}</div>
           : trending.length ? <ol className="bloom-score-grid eb-scroll-x">
             {trending.map((plot, i) => (
@@ -49,7 +49,7 @@ export default function MainHall({ rankingData, focusTag, onShowRankings, onShow
                 </a>
               </li>
             ))}
-          </ol> : <p>아직 표시할 캐릭터가 없다.</p>}
+          </ol> : <p>아직 표시할 캐릭터가 없어요.</p>}
       </section>
 
       <div className="bloom-overview">
@@ -58,7 +58,7 @@ export default function MainHall({ rankingData, focusTag, onShowRankings, onShow
           <div className="bloom-section-head"><h2 id="bloom-creators">제작자 랭킹</h2><button type="button" onClick={onShowRankings}>전체 보기</button></div>
           <div className="bloom-creator-list">
             {creatorsLoading ? <div className="eb-skel eb-bone h-40" role="status" aria-label="제작자 랭킹 불러오는 중" />
-              : creatorsError ? <p role="status">제작자 랭킹을 불러오지 못했다.</p>
+              : creatorsError ? <p role="status">제작자 랭킹을 불러오지 못했어요.</p>
               : creators.length ? creators.map((creator, i) => (
                 <Link className="edition-creator" to={`/profile?creator=${encodeURIComponent(creator.id || creator.handle)}`} key={creator.id}>
                   <RankMark rank={i + 1} />
@@ -66,7 +66,7 @@ export default function MainHall({ rankingData, focusTag, onShowRankings, onShow
                   <strong className="truncate">{creator.nickname || creator.handle}</strong>
                   <span className="bloom-elo">{formatEloScore(creator.elo_score)} <small>ELO</small></span>
                 </Link>
-              )) : <p>아직 등록된 제작자 랭킹이 없다.</p>}
+              )) : <p>아직 등록된 제작자 랭킹이 없어요.</p>}
           </div>
         </section>
       </div>

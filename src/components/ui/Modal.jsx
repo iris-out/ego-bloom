@@ -38,7 +38,7 @@ export default function Modal({ open, onClose, title, children, className = '' }
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center"
+      className="eb-modal-scrim fixed inset-0 z-50 flex items-end sm:items-center justify-center"
       style={{ background: 'var(--scrim)' }}
       onClick={onClose}
     >
@@ -49,7 +49,7 @@ export default function Modal({ open, onClose, title, children, className = '' }
         aria-label={title}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className={`eb-panel w-full sm:w-[480px] sm:max-w-[calc(100vw-32px)] max-h-[85vh] overflow-y-auto p-6 rounded-b-none sm:rounded-b-[var(--radius-l)] ${className}`}
+        className={`eb-modal-panel eb-panel w-full sm:w-[480px] sm:max-w-[calc(100vw-32px)] max-h-[85vh] overflow-y-auto p-6 rounded-b-none sm:rounded-b-[var(--radius-l)] ${className}`}
         style={{ borderTopLeftRadius: 'var(--radius-l)', borderTopRightRadius: 'var(--radius-l)', boxShadow: 'var(--shadow-overlay)' }}
       >
         <div className="sm:hidden mx-auto mb-3 h-1 w-9" style={{ background: 'var(--line)', borderRadius: 'var(--radius-pill)' }} />

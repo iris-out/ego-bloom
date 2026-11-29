@@ -15,7 +15,7 @@ export default function MonthlyHallOfFame() {
     const controller = new AbortController();
     fetch(`/api/get-monthly-creators?${new URLSearchParams({ month })}`, { signal: controller.signal })
       .then(response => {
-        if (!response.ok) throw new Error('월간 명예의 전당을 불러오지 못했다.');
+        if (!response.ok) throw new Error('월간 명예의 전당을 불러오지 못했어요.');
         return response.json();
       })
       .then(data => { if (!controller.signal.aborted) setResult({ month, attempt, data }); })
@@ -43,10 +43,10 @@ export default function MonthlyHallOfFame() {
           <time className="t-small tabular-nums" dateTime={month}>{month.replace('-', '년 ')}월</time>
           <button type="button" className="eb-chip" onClick={() => stepMonth(1)} disabled={month >= latest}>다음 달</button>
         </div>
-        {!current && <p className="t-small" role="status">월간 기록을 불러오는 중이다.</p>}
-        {current?.error && <p className="t-small" role="status">월간 기록을 불러오지 못했다. <button type="button" className="eb-chip" onClick={() => setAttempt(attempt + 1)}>다시 시도</button></p>}
+        {!current && <p className="t-small" role="status">월간 기록을 불러오는 중이에요.</p>}
+        {current?.error && <p className="t-small" role="status">월간 기록을 불러오지 못했어요. <button type="button" className="eb-chip" onClick={() => setAttempt(attempt + 1)}>다시 시도</button></p>}
         {data && <>
-          <p className="t-small text-fg-2 mb-2">{data.start}부터 {data.end}까지 (한국 시간). 공개 제작자 {data.total.toLocaleString('ko-KR')}명 중 두 날짜의 기록이 있는 {data.eligible.toLocaleString('ko-KR')}명을 집계했다.</p>
+          <p className="t-small text-fg-2 mb-2">{data.start}부터 {data.end}까지 (한국 시간). 공개 제작자 {data.total.toLocaleString('ko-KR')}명 중 두 날짜의 기록이 있는 {data.eligible.toLocaleString('ko-KR')}명을 집계했어요.</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {[['interactions', '대화량 증가', '회'], ['followers', '팔로워 증가', '명']].map(([metric, label, unit]) => {
               const winner = data.winners[metric];

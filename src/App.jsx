@@ -1,4 +1,5 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Routes, Route, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import HomePage from './routes/HomePage';
 import PwaInstallBanner from './components/PwaInstallBanner';
@@ -23,12 +24,30 @@ function LegacyRedirect() {
   return <HomePage key={key} />;
 }
 
+const canTransition = typeof document !== 'undefined' && 'startViewTransition' in document;
+
+// 경로가 바뀔 때만 View Transition 으로 감싸 새 화면을 그린다. 검색어나 탭처럼
+// 같은 경로 안의 변화는 바로 반영해 입력할 때마다 전환이 걸리지 않게 한다.
+function useTransitionedLocation() {
+  const location = useLocation();
+  const [shown, setShown] = useState(location);
+  const isPending = canTransition && shown.pathname !== location.pathname;
+
+  useEffect(() => {
+    if (!isPending) return;
+    document.startViewTransition(() => flushSync(() => setShown(location)));
+  }, [isPending, location]);
+
+  return isPending ? shown : location;
+}
+
 export default function App() {
+  const location = useTransitionedLocation();
   return (
     <>
       <PwaInstallBanner />
       <Suspense fallback={null}>
-        <Routes>
+        <Routes location={location}>
         <Route path="/" element={<LegacyRedirect />} />
         <Route path="/profile" element={<ProfilePage />} />
 <Route path="/tier" element={<TierPage />} />

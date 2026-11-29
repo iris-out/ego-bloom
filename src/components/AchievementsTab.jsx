@@ -99,7 +99,7 @@ function ShatterCardContent({ title, reason }) {
  * 반대 방향으로 밀어내고, 마운트 시 한 번 벌어지는 애니메이션을 재생한다. */
 function ShatteredCard({ title, blockedBy }) {
   const animate = useOnceAnimate();
-  const reason = `${blockedBy.title}를 달성해 받을 수 없는 업적입니다`;
+  const reason = `${blockedBy.title}를 달성해 받을 수 없는 업적이에요`;
   const ariaLabel = `${title.title}, 획득 불가: ${blockedBy.title} 달성`;
 
   return (

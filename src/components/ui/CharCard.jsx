@@ -33,6 +33,7 @@ const HERO_RATIO = 392 / 280;
  * @param {string} [props.countLabel] count 뒤에 붙는 단위(예: "대화"). 생략하면 formatNumber 결과의 단위를 그대로 쓴다.
  * @param {string} [props.creator] 제작자 이름.
  * @param {boolean} [props.showRarity] false 면 좌상단 희귀도 탭(SR, R 등 텍스트)을 그리지 않는다. 프레임 색과 X 등급 foil 은 유지된다.
+ * @param {'rarity'|'theme'} [props.frame] theme은 테마의 구분선 색을 사용한다.
  * @param {boolean} [props.hideInfo] true 면 하단 이름판(이름/수치/제작자)을 그리지 않는다. 이미지가 카드 전체를 채운다.
  * @param {React.ReactNode} [props.overlay] 이미지 하단 위에 얹을 콘텐츠(비네팅, 태그 pill 등). 랭크 배지보다 아래 레이어에 그려진다.
  * @param {'rail'|'grid'|'hero'|'hero-sm'|'mini'} [props.size] hero-sm 은 hero 와 같은 비율의 축소판이다.
@@ -55,6 +56,7 @@ export default function CharCard({
   countLabel,
   creator,
   showRarity = true,
+  frame = 'rarity',
   hideInfo = false,
   overlay,
   size = 'rail',
@@ -73,7 +75,7 @@ export default function CharCard({
   const isHero = size === 'hero' || size === 'hero-sm';
   const isStatic = as === 'div' || interactive === false;
   const Tag = isStatic ? 'div' : href ? 'a' : 'button';
-  const frameBg = meta?.key === 'x' ? 'var(--foil)' : meta ? `var(${meta.cssVar})` : 'var(--line)';
+  const frameBg = frame === 'theme' ? 'var(--line)' : meta?.key === 'x' ? 'var(--foil)' : meta ? `var(${meta.cssVar})` : 'var(--line)';
   const [imageFailed, setImageFailed] = useState(false);
   const showPlaceholder = !imageUrl || imageFailed;
   const initial = name ? [...name][0] : '';

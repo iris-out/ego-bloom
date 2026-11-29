@@ -24,7 +24,7 @@ export default function WorldTabs({ active, onChange, onHome, connection, count 
     </button>)}
     <span className="wui-tabs-spacer" />
     <span className="wui-tabs-end" role="status" data-connection={connection}
-      title="현재 오픈월드를 열고 있는 접속 세션 수다. 여러 탭은 각각 집계된다.">
+      title="현재 오픈월드를 열고 있는 접속 세션 수예요. 여러 탭은 각각 집계돼요.">
       <i />{connectionText(connection, count)}
     </span>
   </nav>;

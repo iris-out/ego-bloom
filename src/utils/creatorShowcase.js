@@ -40,7 +40,7 @@ export function creatorActivity(characters, now = new Date()) {
       if (tag) counts.set(tag, (counts.get(tag) || 0) + 1);
     }
   }
-  const topTags = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).slice(0, 2);
+  const topTags = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).slice(0, 4);
   const validTime = value => {
     const time = Date.parse(value || '');
     return Number.isFinite(time) && time <= now.getTime() ? time : null;

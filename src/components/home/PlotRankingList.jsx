@@ -450,7 +450,7 @@ export default function PlotRankingList({ rankingData }) {
             onClick={captureSnapshot}
             disabled={capturing || !rankingData}
             title="랭킹 스냅샷 저장"
-            className="eb-btn eb-btn-secondary !h-9 !px-3 !text-[12px] gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="eb-btn eb-btn-secondary !h-9 !px-3 !text-[13px] gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {capturing ? (
               <span

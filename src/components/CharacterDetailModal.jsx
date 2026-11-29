@@ -122,12 +122,6 @@ export default function CharacterDetailModal({ char, isOpen, onClose }) {
               <p className="t-h3 mt-1">{dateFormatted}</p>
             </div>
           )}
-          {char.unlimitedAllowed && (
-            <div className="eb-tile">
-              <p className="t-label" style={{ color: 'var(--fg-2)' }}>이용 제한</p>
-              <p className="t-h3 mt-1">언리밋</p>
-            </div>
-          )}
           {(isNewChar || (avgPerDay && avgPerDay > 0)) && (
             <div className="eb-tile">
               <p className="t-label" style={{ color: 'var(--fg-2)' }}>

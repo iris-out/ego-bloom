@@ -24,6 +24,7 @@ export default function RailCharacterCard({ rank, character }) {
       countLabel="대화"
       creator={character.creatorNickname}
       showRarity={false}
+      frame="theme"
       size="rail"
       href={characterZetaUrl(character.id)}
       target="_blank"

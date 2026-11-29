@@ -44,7 +44,7 @@ export default function PwaInstallBanner() {
       <span className="flex-1 min-w-0 truncate t-small" style={{ color: 'var(--fg-2)' }}>
         앱처럼 설치하여 편하게 사용하기
       </span>
-      <button type="button" onClick={triggerInstall} className="eb-btn eb-btn-primary shrink-0" style={{ height: 28, padding: '0 12px', fontSize: 12 }}>
+      <button type="button" onClick={triggerInstall} className="eb-btn eb-btn-primary shrink-0" style={{ height: 28, padding: '0 12px', fontSize: 13 }}>
         설치
       </button>
       <button

@@ -104,7 +104,7 @@ export default function WorldPage() {
     const controller=new AbortController();
     fetchWorld({signal:controller.signal}).then(rows=>{
       if(!controller.signal.aborted){setData(rows);setStatus(rows.length?'ready':'empty');}
-    }).catch(e=>{if(!controller.signal.aborted){setError(e.message||'도시 데이터를 불러오지 못했습니다.');setStatus('error');}});
+    }).catch(e=>{if(!controller.signal.aborted){setError(e.message||'도시 데이터를 불러오지 못했어요.');setStatus('error');}});
     return ()=>controller.abort();
   },[attempt]);
   useEffect(()=>{
@@ -213,14 +213,14 @@ export default function WorldPage() {
     <p className="world-mobile-help">{flightMode?(ride?.key==='airship'?'왼쪽 상승·하강·선회 · 오른쪽 시점 · 세로 스로틀 가속':'왼쪽 기수·기울기 · 오른쪽 시점 · 세로 스로틀 가속'):'왼쪽 이동 · 오른쪽 회전 · 두 손가락 확대'}</p>
     <p>{flightMode?'활주로 착륙 가능 · 충돌 시 3초 후 복귀':driving?'ESC 게임 메뉴 · 계속하기로 복귀':'건물 또는 목록을 눌러 제작자 만나기'}</p>
     {flightMode && ride?.key==='fighter' && <p>Space 기관총 · V 미사일 · 모바일은 무장 버튼</p>}
-    {flightMode && ride?.key==='prop' && <p>Space 기관총. 전투기보다 연사가 빠르고 탄속은 느리다</p>}
-    {flightMode && ride?.key==='interceptor' && <p>Shift 부스트로 1080km/h 까지 낸다. Q 를 누르면 강화 부스트로 바뀌어 1340km/h 까지 열리고 연료를 2.5배로 먹는다. 착륙하면 급유된다</p>}
-    {flightMode && ride?.key==='bomber' && <p>Space 를 누르면 폭탄창이 열리고 폭탄이 떨어진다. 땅의 표식이 탄착점이다</p>}
-    {flightMode && (ride?.key==='fighter'||ride?.key==='prop'||ride?.key==='helicopter') && <p>조준선이 기관총 탄착점과 유효 사거리를 가리킨다</p>}
-    {carMode && ['tank','howitzer','armored'].includes(ride?.key) && <p>Q/E 고개 돌리기, 우클릭 조준경 배율, 조준선 눈금은 사거리다</p>}
+    {flightMode && ride?.key==='prop' && <p>Space 기관총. 전투기보다 연사가 빠르고 탄속은 느려요</p>}
+    {flightMode && ride?.key==='interceptor' && <p>Shift 부스트로 1080km/h 까지 내요. Q 를 누르면 강화 부스트로 바뀌어 1340km/h 까지 열리고 연료를 2.5배로 먹어요. 착륙하면 급유돼요</p>}
+    {flightMode && ride?.key==='bomber' && <p>Space 를 누르면 폭탄창이 열리고 폭탄이 떨어져요. 땅의 표식이 탄착점이에요</p>}
+    {flightMode && (ride?.key==='fighter'||ride?.key==='prop'||ride?.key==='helicopter') && <p>조준선이 기관총 탄착점과 유효 사거리를 가리켜요</p>}
+    {carMode && ['tank','howitzer','armored'].includes(ride?.key) && <p>Q/E 고개 돌리기, 우클릭 조준경 배율, 조준선 눈금은 사거리예요</p>}
     {flightMode && ride?.key==='helicopter' && <p>↑/↓ 로터 출력 · W/S 전후 기울기 · A/D 기수 회전 · Q/E 좌우 이동 · 비행 중 Space 기관총 2정</p>}
-    {walkMode && <p>정조준하면 산포와 반동이 줄고 걸음이 느려진다. 저격총은 조준경이 붙는다</p>}
-    {walkMode && <p>차도에 서 있으면 차에 치여 체력이 깎인다. 맞지 않으면 스스로 회복한다</p>}
+    {walkMode && <p>정조준하면 산포와 반동이 줄고 걸음이 느려져요. 저격총은 조준경이 붙어요</p>}
+    {walkMode && <p>차도에 서 있으면 차에 치여 체력이 깎여요. 맞지 않으면 스스로 회복해요</p>}
   </div></details>;
 
   const settings=<WorldSettings quality={quality} onQuality={setQuality} timeOfDay={timeOfDay}
@@ -247,11 +247,11 @@ export default function WorldPage() {
           <button className="wui-picker-tab" role="tab" aria-selected={gallery} aria-label="건물 컬렉션" onClick={()=>{if(!gallery)toggleGallery();}}>건물 컬렉션</button>
         </div>
         <button className="eb-btn eb-btn-secondary" aria-label="도시 중심으로 이동" onClick={()=>{dispatch({type:'explore'});focus({x:0,z:0});}}><LocateFixed size={15}/>도시 중심</button>
-        <p className="world-list-intro">{gallery?'건물을 선택해 형태와 재질을 살펴보세요.':'제작자를 선택하면 건물로 이동합니다.'}</p>
+        <p className="world-list-intro">{gallery?'건물을 선택해 형태와 재질을 살펴보세요.':'제작자를 선택하면 건물로 이동해요.'}</p>
         <div className="world-results" aria-label="제작자 검색 결과">
-          {status==='loading'&&!gallery && <p role="status">제작자를 불러오는 중입니다…</p>}
+          {status==='loading'&&!gallery && <p role="status">제작자를 불러오는 중이에요…</p>}
           {status==='error'&&!gallery && <div role="alert"><p>{error}</p><button className="eb-btn eb-btn-secondary" onClick={retry}>다시 시도</button></div>}
-          {status!=='loading' && results.length===0 && status!=='error' && <p>{data.length?'검색 결과가 없습니다. 다른 이름이나 티어를 선택해주세요.':'아직 도시에 등록된 제작자가 없습니다.'}</p>}
+          {status!=='loading' && results.length===0 && status!=='error' && <p>{data.length?'검색 결과가 없어요. 다른 이름이나 티어를 선택해주세요.':'아직 도시에 등록된 제작자가 없어요.'}</p>}
           {results.slice(0,limit).map(b=>{const t=tierOf(b);return <button className="world-result" key={b.id} aria-pressed={selectedId===b.id} onClick={()=>selectInExplorer(b)}>
             <span className="world-rank">{String(b.rank).padStart(2,'0')}</span><span className="world-tier-mark" style={{'--tier-color':`var(${t.cssVar})`}}>{t.code}</span>
             <span className="world-result-name"><strong>{b.nickname||b.handle||'이름 없는 제작자'}</strong><small>{gallery?b.handle:`@${(b.handle||'').replace(/^@/,'')}`}</small></span><ArrowUpRight size={15}/>
@@ -270,7 +270,7 @@ export default function WorldPage() {
       <div className="world-explorer-title"><div><span className="world-eyebrow">ELO RANKING</span><h2>상위 제작자</h2></div>
         <button className="eb-btn-icon" aria-label="랭킹 닫기" onClick={closeTab}><X size={16}/></button></div>
       <div className="wui-panel-body world-results">
-        {ranked.length===0 && <p>아직 순위를 만들 제작자가 없습니다.</p>}
+        {ranked.length===0 && <p>아직 순위를 만들 제작자가 없어요.</p>}
         {ranked.map(b=>{const t=tierOf(b);return <button className="world-result" key={b.id} onClick={()=>select(b)}>
           <span className="world-rank">{String(b.rank).padStart(2,'0')}</span><span className="world-tier-mark" style={{'--tier-color':`var(${t.cssVar})`}}>{t.code}</span>
           <span className="world-result-name"><strong>{b.nickname||b.handle}</strong><small>ELO {number.format((b.elo_score||0)/1000)}</small></span><ArrowUpRight size={15}/>
@@ -283,7 +283,7 @@ export default function WorldPage() {
         <button className="eb-btn-icon" aria-label="접속자 닫기" onClick={closeTab}><X size={16}/></button></div>
       <div className="wui-panel-body">
         <p role="status" data-connection={multiplayer.status}>{multiplayer.status==='connected'?`접속 ${multiplayer.count}명`:multiplayer.status==='connecting'?'연결 중…':multiplayer.status==='unavailable'?'실시간 연결 미설정':world.session==='single'?'싱글 플레이 · 로컬 세션':'재연결 중…'}</p>
-        <p className="t-small">로그인 계정 수가 아니라 탭별 접속 세션 수다. 여러 탭은 각각 집계된다.</p>
+        <p className="t-small">로그인 계정 수가 아니라 탭별 접속 세션 수예요. 여러 탭은 각각 집계돼요.</p>
         <Roster roster={multiplayer.roster} selfId={multiplayer.sessionId}/>
       </div>
     </aside>}
@@ -295,14 +295,14 @@ export default function WorldPage() {
 
     <div ref={stageRef} className="world-stage" aria-hidden={menuVisible || undefined} aria-label="3D 제작자 도시" data-ready={sceneReady?'true':'false'}>
       {canRender ? <SceneBoundary key={`${sceneAttempt}-${gallery}`} onRetry={retryScene} onError={failScene}>
-        <Suspense fallback={menuVisible ? null : <div className="world-scene-message" role="status"><h2>도시를 준비하고 있습니다</h2><p>제작자 목록은 먼저 탐색할 수 있습니다.</p></div>}>
+        <Suspense fallback={menuVisible ? null : <div className="world-scene-message" role="status"><h2>도시를 준비하고 있어요</h2><p>제작자 목록은 먼저 탐색할 수 있어요.</p></div>}>
           <WorldScene buildings={buildings} selectedId={selectedId} onSelect={select} labelsVisible={!menuVisible&&(tab!=='discover'||!!selectedId)} selectedOnly={!menuVisible&&tab==='discover'} focusTarget={focusTarget} gallery={gallery} season={season} quality={quality} timeOfDay={timeOfDay} weather={weather} anonymous={anonymous} cameraRef={cameraRef} onReady={ready} onPerformance={reportPerformance} joystickValues={values}
             multiplayer={policy.multiplayer} scoreSession={multiplayer.sessionId || world.session} onConfirmAI={multiplayer.confirmAI} onConfirmFatal={multiplayer.confirmFatal} paused={policy.paused} inputBlocked={policy.inputBlocked} reducedMotion={hudPreferences.reducedMotion} cameraLocked={!world.session||world.phase==='establishing'} ridePending={!!ride} onExplore={onExplore}
             flightMode={flightMode&&driving} flightControls={flightControls} onFlightStatus={publishRideStatus} onFlightPose={multiplayer.publish} peersRef={gallery?emptyPeersRef:multiplayer.peersRef} plane={identity.plane} pilotName={pilotName}
             carMode={carMode&&driving} carControls={carControls} onCarStatus={publishRideStatus} vehicle={identity.vehicle} carView={view} rideView={view}
             walkMode={walkMode&&driving} walkControls={walkControls} onWalkStatus={publishRideStatus}/>
         </Suspense>
-      </SceneBoundary> : !menuVisible && <div className="world-scene-message" role="status"><span className="world-eyebrow">A CITY MADE OF CREATORS</span><h2>{status==='error'?'도시에 연결하지 못했습니다':status==='empty'?'첫 번째 제작자를 기다리는 도시':'당신의 이야기가 도시가 되는 곳'}</h2><p>{status==='error'?error:status==='empty'?`건물 컬렉션에서 ${GALLERY_COUNT}가지 모델을 먼저 둘러보세요.`:'제작자 데이터를 불러오고 있습니다.'}</p>{status==='error' && <button className="eb-btn eb-btn-primary" onClick={retry}>다시 시도</button>}{(status==='error'||status==='empty') && <button className="eb-btn eb-btn-secondary" onClick={toggleGallery}>건물 컬렉션 둘러보기</button>}</div>}
+      </SceneBoundary> : !menuVisible && <div className="world-scene-message" role="status"><span className="world-eyebrow">A CITY MADE OF CREATORS</span><h2>{status==='error'?'도시에 연결하지 못했어요':status==='empty'?'첫 번째 제작자를 기다리는 도시':'당신의 이야기가 도시가 되는 곳'}</h2><p>{status==='error'?error:status==='empty'?`건물 컬렉션에서 ${GALLERY_COUNT}가지 모델을 먼저 둘러보세요.`:'제작자 데이터를 불러오고 있어요.'}</p>{status==='error' && <button className="eb-btn eb-btn-primary" onClick={retry}>다시 시도</button>}{(status==='error'||status==='empty') && <button className="eb-btn eb-btn-secondary" onClick={toggleGallery}>건물 컬렉션 둘러보기</button>}</div>}
       {!menuVisible && canRender && !sceneReady && <span className="world-render-status" role="status">3D 장면 준비 중…</span>}
     </div>
 

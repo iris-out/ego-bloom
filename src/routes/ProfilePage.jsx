@@ -34,7 +34,7 @@ async function fetchAllPlots(creatorId, signal) {
     `&orderBy.property=INTERACTION_COUNT_WITH_REGEN&orderBy.direction=DESC`;
 
   const firstRes = await fetch(`${baseUrl}&offset=0`, { signal });
-  if (!firstRes.ok) throw new Error('작품 목록을 불러오지 못했다.');
+  if (!firstRes.ok) throw new Error('작품 목록을 불러오지 못했어요.');
   const firstData = await firstRes.json();
   const firstPlots = mapPlots(firstData.plots);
   if (firstPlots.length < limit) return firstPlots;
@@ -57,7 +57,7 @@ async function fetchAllPlots(creatorId, signal) {
       batchOffsets.map(o =>
         fetch(`${baseUrl}&offset=${o}`, { signal })
           .then(r => {
-            if (!r.ok) throw new Error('작품 목록을 불러오지 못했다.');
+            if (!r.ok) throw new Error('작품 목록을 불러오지 못했어요.');
             return r.json();
           })
           .then(d => mapPlots(d.plots))
@@ -257,7 +257,7 @@ export default function ProfilePage() {
           id = cachedHandleId;
         } else {
           const res = await fetch(`/api/resolve-handle?handle=${encodeURIComponent(id)}`, { signal });
-          if (!res.ok) throw new Error('사용자를 찾을 수 없습니다.');
+          if (!res.ok) throw new Error('사용자를 찾을 수 없어요.');
           const fetchedId = (await res.json()).id;
           localStorage.setItem(handleCacheKey, JSON.stringify({ id: fetchedId, ts: Date.now() }));
           id = fetchedId;
@@ -267,17 +267,17 @@ export default function ProfilePage() {
         if (parts[1]) id = parts[1].split('/')[0];
       }
 
-      if (!id.match(/^[0-9a-fA-F-]{36}$/)) throw new Error('올바른 Creator ID 또는 @핸들이 아닙니다.');
+      if (!id.match(/^[0-9a-fA-F-]{36}$/)) throw new Error('올바른 Creator ID 또는 @핸들이 아니에요.');
 
       // 차단된 사용자 확인
       try {
         const blockedRes = await fetch(`/api/check-blocked?id=${id}`, { signal });
         if (blockedRes.ok) {
           const { blocked } = await blockedRes.json();
-          if (blocked) throw new Error('존재하지 않는 사용자입니다.');
+          if (blocked) throw new Error('존재하지 않는 사용자예요.');
         }
       } catch (e) {
-        if (e.message === '존재하지 않는 사용자입니다.') throw e;
+        if (e.message === '존재하지 않는 사용자예요.') throw e;
       }
 
       if (signal.aborted) return;
@@ -303,8 +303,8 @@ export default function ProfilePage() {
         fetch(`/api/zeta/users/${id}`, { signal }),
         fetch(`/api/zeta/creators/${id}/stats`, { signal }),
       ]);
-      if (!profileRes.ok) throw new Error('사용자를 찾을 수 없습니다.');
-      if (!statsRes.ok) throw new Error('통계 정보를 불러올 수 없습니다.');
+      if (!profileRes.ok) throw new Error('사용자를 찾을 수 없어요.');
+      if (!statsRes.ok) throw new Error('통계 정보를 불러올 수 없어요.');
 
       const [profile, stats] = await Promise.all([profileRes.json(), statsRes.json()]);
       if (signal.aborted) return;
@@ -356,7 +356,7 @@ export default function ProfilePage() {
       try { localStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), data: { ...finalData, characters: minimalCharacters } })); }
       catch { /* QuotaExceededError 무시 */ }
     } catch (err) {
-      if (!signal.aborted) setError(err.message || '오류가 발생했습니다.');
+      if (!signal.aborted) setError(err.message || '오류가 발생했어요.');
     } finally { if (!signal.aborted) setLoading(false); }
   };
 
@@ -425,8 +425,8 @@ export default function ProfilePage() {
           >
           <Suspense fallback={<div className="flex justify-center py-10"><Loader2 size={24} className="animate-spin" style={{ color: 'var(--fg-3)' }} /></div>}>
             {!data.characters ? (
-              <p className="eb-panel p-4 t-body" role="status">{plotsError ? <>작품 목록을 불러오지 못했다. <button type="button" className="eb-btn eb-btn-secondary" onClick={() => fetchData(initialCreator, true)}>다시 불러오기</button></> : '작품 목록을 불러오는 중이다.'}</p>
-            ) : <>
+              <p className="eb-panel p-4 t-body" role="status">{plotsError ? <>작품 목록을 불러오지 못했어요. <button type="button" className="eb-btn eb-btn-secondary" onClick={() => fetchData(initialCreator, true)}>다시 불러오기</button></> : '작품 목록을 불러오는 중이에요.'}</p>
+            ) : <div key={tab} className="eb-page-enter">
             {tab === 'characters' && (
               <div>
                 {rankedCharacters.length > 0 && (
@@ -443,7 +443,7 @@ export default function ProfilePage() {
             {tab === 'achievements' && (
               <AchievementsTab stats={data.stats} characters={characters} />
             )}
-            </>}
+            </div>}
           </Suspense>
         </ProfileHeader>
       </main>
