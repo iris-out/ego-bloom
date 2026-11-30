@@ -38,7 +38,7 @@ export default function Top3Cards({ creators, onSelect, height }) {
       {rest.slice(0, 2).map((creator, i) => (
         <button type="button" key={creator.id} className="bc-top3-side" onClick={() => open(creator)}>
           <Photo creator={creator} className="bc-photo-side" />
-          <span className="flex min-w-0 flex-col justify-between gap-1 self-stretch">
+          <span className="flex min-w-0 flex-col justify-between gap-2 self-stretch">
             <span className="flex min-w-0 items-baseline gap-2.5"><span className="bc-big">{String(i + 2).padStart(2, '0')}</span><strong className="bc-name">{creator.nickname || creator.handle}</strong></span>
             <span className="flex items-baseline justify-between gap-2"><span className="bc-elo">{formatEloScore(creator.elo_score)}<small>ELO</small></span><RankMove change={creator.rank_change} /></span>
             <span className="bc-side-stats"><span>대화 <strong>{formatNumber(creator.plot_interaction_count ?? 0)}</strong></span><span>팔로워 <strong>{formatFollowers(creator.follower_count)}</strong></span></span>
