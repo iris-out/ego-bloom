@@ -423,7 +423,7 @@ export default function PlotRankingList({ rankingData }) {
       setStepIndex((prev) => prev + 1);
       loadingRef.current = false;
     }, 120);
-  }, [hasMore]);
+  }, [hasMore, setStepIndex]);
 
   // IntersectionObserver on sentinel
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import { createElement, useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { X, RefreshCw } from 'lucide-react';
 import { formatEloScore, toKST, getCharacterTier } from '../utils/tierCalculator';
 import { proxyThumbnailUrl } from '../utils/imageUtils';
@@ -547,7 +547,7 @@ export default function LiveViewModal({ isOpen, onClose, characters, stats, prof
           className="flex overflow-x-auto overflow-y-hidden scrollbar-hide w-full h-full"
           style={{ scrollSnapType: 'x mandatory', scrollBehavior: 'auto', overscrollBehavior: 'contain' }}
         >
-          {slides.map(({ id, label, component: SlideComponent }, index) => (
+          {slides.map(({ id, label, component }, index) => (
             <div
               key={id}
               className="shrink-0 w-full h-full flex flex-col pt-6"
@@ -557,7 +557,7 @@ export default function LiveViewModal({ isOpen, onClose, characters, stats, prof
               aria-label={label}
             >
               <div className="bc-recap-strip"><span>EGO-BLOOM RECAP</span><span>{label} {index + 1}/{slides.length}</span></div>
-              <div className="min-h-0 flex-1"><SlideComponent {...slideProps} /></div>
+              <div className="min-h-0 flex-1">{createElement(component, slideProps)}</div>
             </div>
           ))}
         </div>
