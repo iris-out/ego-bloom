@@ -8,14 +8,12 @@
 .bc-ticker { display: flex; align-items: center; height: 34px; overflow: hidden; white-space: nowrap; background: var(--accent); color: var(--accent-fg); }
 .bc-ticker-live { display: flex; flex-shrink: 0; align-items: center; gap: 8px; height: 100%; padding: 0 14px; background: #0b0b0b; color: #ffffff; font: 900 17px/1 var(--font-display); letter-spacing: .12em; }
 .bc-ticker-live time { color: #ff8a47; font-weight: 800; letter-spacing: .06em; }
-.bc-live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); animation: bc-pulse 1.2s ease-in-out infinite; }
 .bc-ticker-track { flex: 1; overflow: hidden; }
 .bc-ticker-run { display: flex; width: max-content; animation: bc-marquee 60s linear infinite; }
 .bc-ticker:hover .bc-ticker-run { animation-play-state: paused; }
 .bc-ticker-item { display: flex; align-items: center; gap: 8px; padding: 0 16px; border-right: 1px solid var(--accent-fg); font: 700 15px/1 var(--font-display); letter-spacing: .02em; }
 .bc-ticker-kind { padding: 2px 6px; background: var(--accent-fg); color: var(--accent); font: 700 11px/1 var(--font-sans); letter-spacing: 0; }
 @keyframes bc-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@keyframes bc-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
 @media (max-width: 640px) {
   .bc-ticker { height: 30px; }
   .bc-ticker-live { font-size: 14px; padding: 0 10px; }
@@ -84,8 +82,8 @@
   .bc-top3 { --top3-h: 280px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; height: var(--top3-h); }
   .bc-photo { display: grid; flex: none; place-items: center; overflow: hidden; background: var(--hatch); }
   .bc-photo img { width: 100%; height: 100%; object-fit: cover; }
-  .bc-top3-first { grid-row: 1 / span 2; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; min-width: 0; padding: 14px; background: var(--accent); color: var(--accent-fg); text-align: left; }
-  .bc-photo-first { width: calc(var(--top3-h) - 28px); height: calc(var(--top3-h) - 28px); max-width: 38%; align-self: center; border: 3px solid var(--accent-fg); }
+  .bc-top3-first { grid-row: 1 / span 2; display: grid; grid-template-columns: min(calc(var(--top3-h) - 28px), 36%) minmax(0, 1fr); gap: 18px; min-width: 0; padding: 14px; background: var(--accent); color: var(--accent-fg); text-align: left; }
+  .bc-photo-first { width: 100%; aspect-ratio: 1; align-self: center; border: 3px solid var(--accent-fg); }
   .bc-top3-info { display: flex; min-width: 0; flex-direction: column; justify-content: space-between; gap: 10px; padding: 4px 4px 2px 0; }
   .bc-top3-first .bc-big { font: 900 clamp(52px, 5vw, 76px)/.74 var(--font-display); letter-spacing: -.03em; }
   .bc-top3-first .bc-champ { padding: 3px 8px; background: var(--accent-fg); color: var(--accent); font: 900 12px/1.2 var(--font-display); letter-spacing: .12em; }
@@ -96,7 +94,7 @@
   .bc-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .bc-top3-stats { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding-top: 8px; border-top: 2px solid var(--accent-fg); }
   .bc-top3-stats span { font-size: 11px; opacity: .72; }
-  .bc-top3-stats strong { display: block; overflow: hidden; font: 800 clamp(17px, 1.7vw, 24px)/1 var(--font-display); text-overflow: ellipsis; white-space: nowrap; }
+  .bc-top3-stats strong { display: block; overflow: hidden; font: 800 clamp(16px, 1.4vw, 24px)/1 var(--font-display); text-overflow: ellipsis; white-space: nowrap; }
   .bc-top3-side { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; gap: 14px; min-width: 0; padding: 10px; border: 1px solid var(--line); background: var(--surface); text-align: left; }
   .bc-photo-side { --side: calc((var(--top3-h) - 12px) / 2 - 22px); width: var(--side); height: var(--side); border: 2px solid var(--t-champion); }
   .bc-top3-side .bc-big { flex: none; font: 900 44px/.8 var(--font-display); }
@@ -108,20 +106,31 @@
   .bc-move { font: 800 14px/1 var(--font-display); }
   .bc-move[data-dir=up] { color: var(--accent-ink); }
   .bc-move[data-dir=down], .bc-move[data-dir=flat] { color: var(--down); }
+  /* 카드가 좁아지면 사진 옆에 글자 둘 자리가 없어 사진을 위로 올린다. */
+  @media (max-width: 1180px) {
+    .bc-top3 { height: auto; grid-template-rows: auto auto; gap: 10px; }
+    .bc-top3-first { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 14px; padding: 12px; }
+    .bc-top3-info { gap: 14px; padding: 0; }
+    .bc-photo-first { width: 100%; height: 140px; aspect-ratio: auto; }
+    .bc-top3-stats { gap: 8px; padding-top: 10px; }
+    .bc-top3-stats strong { margin-top: 4px; }
+    .bc-top3-side { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 12px; }
+    .bc-photo-side { width: 64px; height: 64px; }
+  }
   @media (max-width: 640px) {
-    .bc-top3 { --top3-h: 300px; gap: 8px; }
-    .bc-top3-first { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 10px; }
-    .bc-photo-first { width: 100%; max-width: none; height: 120px; }
+    .bc-photo-first { height: 120px; }
     .bc-top3-first .bc-big { font-size: 48px; }
     .bc-top3-who strong { font-size: 20px; }
-    .bc-top3-stats { gap: 6px; }
     .bc-top3-stats strong { font-size: 15px; }
-    .bc-top3-side { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; padding: 8px; }
     .bc-photo-side { width: 56px; height: 56px; }
     .bc-top3-side .bc-big { font-size: 28px; }
     .bc-top3-side strong.bc-name { font-size: 15px; }
     .bc-top3-side .bc-elo { font-size: 17px; }
     .bc-side-stats strong { font-size: 13px; }
+  }
+  @media (max-width: 420px) {
+    .bc-top3-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bc-top3-stats > :first-child { grid-column: 1 / -1; }
   }
 
   /* ---------- 순위표 ---------- */
@@ -266,6 +275,6 @@
 .bc-recap-strip { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; height: 30px; padding: 0 12px; background: var(--accent); color: var(--accent-fg); font: 900 14px/1 var(--font-display); letter-spacing: .08em; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bc-ticker-run, .bc-live-dot { animation: none; }
+  .bc-ticker-run { animation: none; }
 }
 }
