@@ -1,0 +1,101 @@
+/* 프로필 입장 모션. 수치는 폭 300 기준이고 --u 가 무대 폭의 1/300 이다. */
+.pi {
+  --medal-bg: #050505; --medal-fg: #f4f4f4; --medal-fg-3: #9b9b9b; --medal-line: rgb(255 255 255 / .12);
+  --gold-hi: #fff4c2; --gold-base: #f3c64f; --gold-mid: #d8a01a; --gold-deep: #7a4c00;
+  --silver-hi: #ffffff; --silver-base: #e3e8ee; --silver-mid: #aab3bf; --silver-deep: #4a5360;
+  --bronze-hi: #ffd8b5; --bronze-base: #df935a; --bronze-mid: #b4612a; --bronze-deep: #5a2a0c;
+  position: relative; width: min(100%, 400px, calc((100dvh - 150px) * 9 / 16)); aspect-ratio: 9 / 16; margin: 0 auto;
+  overflow: hidden; isolation: isolate; container-type: inline-size; border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+}
+.pi[role=img] { cursor: default; }
+.pi:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pi * { --u: calc(100cqw / 300); }
+.pi-panel { position: absolute; inset: 0; }
+
+/* 숫자 굴림: 열 폭은 숨긴 목표 숫자가 정하고 띠는 그 위를 지나간다. */
+.pi-odo { position: relative; display: inline-block; height: 1em; overflow: hidden; line-height: 1; vertical-align: top; }
+.pi-odo-size { visibility: hidden; }
+.pi-odo-strip { position: absolute; inset: 0 0 auto; text-align: center; }
+.pi-odo-strip > span { display: block; height: 1em; }
+
+.pi-avatar { display: grid; flex: none; place-items: center; overflow: hidden; width: calc(56 * var(--u)); height: calc(56 * var(--u)); border: 2px solid currentColor; background: var(--hatch); font: 400 calc(26 * var(--u))/1 var(--font-head); }
+.pi-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pi-who { position: relative; z-index: 2; display: flex; align-items: center; gap: calc(12 * var(--u)); }
+.pi-who-text { min-width: 0; }
+
+/* A: 4~10위 주황, 1~3위 메달 */
+.pi-a { display: flex; flex-direction: column; gap: calc(18 * var(--u)); padding: calc(18 * var(--u)) calc(16 * var(--u)); }
+.pi-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; font: 800 calc(12 * var(--u))/1.25 var(--font-display); letter-spacing: .14em; }
+.pi-top small { display: block; margin-top: calc(3 * var(--u)); font-size: calc(11 * var(--u)); letter-spacing: .2em; opacity: .75; }
+.pi-pos { font: 900 calc(30 * var(--u))/.8 var(--font-display); letter-spacing: 0; }
+.pi-rankrow { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: calc(8 * var(--u)); }
+.pi-rank { display: flex; font: 900 calc(164 * var(--u))/.78 var(--font-display); letter-spacing: -.04em; }
+.pi-mask { display: block; overflow: hidden; }
+.pi-mask > span { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top; }
+.pi-name { font: 400 calc(28 * var(--u))/1.15 var(--font-head); }
+.pi-handle { font-size: calc(12 * var(--u)); opacity: .75; }
+.pi-stats { position: relative; z-index: 2; display: grid; border-top: 3px solid currentColor; }
+.pi-stat { display: flex; justify-content: space-between; align-items: baseline; padding: calc(8 * var(--u)) 0; border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+.pi-lab { font-size: calc(12 * var(--u)); opacity: .75; }
+.pi-a .pi-val { font: 800 calc(28 * var(--u))/1 var(--font-display); font-variant-numeric: tabular-nums; }
+
+.pi-orange { background: var(--accent); color: var(--accent-fg); }
+
+/* 1~3위: 검정 판에 금속은 빛으로만 넣는다. 테마와 상관없이 검정이다. */
+.pi-medal { --bg: var(--medal-bg); --surface: var(--medal-bg); color: var(--medal-fg); background: var(--medal-bg); }
+.pi[data-variant=gold] { --m-hi: var(--gold-hi); --m-base: var(--gold-base); --m-mid: var(--gold-mid); --m-deep: var(--gold-deep); }
+.pi[data-variant=silver] { --m-hi: var(--silver-hi); --m-base: var(--silver-base); --m-mid: var(--silver-mid); --m-deep: var(--silver-deep); }
+.pi[data-variant=bronze] { --m-hi: var(--bronze-hi); --m-base: var(--bronze-base); --m-mid: var(--bronze-mid); --m-deep: var(--bronze-deep); }
+.pi-medal::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, var(--m-deep), var(--m-hi) 42%, var(--m-base) 58%, var(--m-deep)); }
+.pi-medal .pi-top { color: var(--medal-fg-3); }
+.pi-medal .pi-top small { color: var(--m-base); opacity: 1; }
+.pi-medal .pi-pos { font-size: calc(20 * var(--u)); color: var(--m-base); }
+/* 위가 밝고 아래로 완만하게 깊어진다. deep 까지 내리면 숫자 아래가 검정에 묻힌다. */
+.pi-medal .pi-rank, .pi-medal .pi-rank .pi-odo-strip > span { background: linear-gradient(172deg, var(--m-hi) 0%, var(--m-base) 42%, var(--m-base) 58%, var(--m-mid) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pi-medal .pi-rank:has(.pi-odo) { background: none; }
+.pi-medal .pi-avatar { color: var(--medal-fg); border-color: var(--m-base); }
+.pi-medal .pi-handle, .pi-medal .pi-lab { color: var(--medal-fg-3); opacity: 1; }
+.pi-medal .pi-stats { border-top: 2px solid; border-image: linear-gradient(90deg, var(--m-base), var(--m-deep)) 1; }
+.pi-medal .pi-stat { border-bottom-color: var(--medal-line); }
+.pi-aura { position: absolute; z-index: 1; left: -35%; top: -20%; width: 140%; height: 70%; filter: blur(44px); opacity: .55; pointer-events: none; }
+.pi-aura i { position: absolute; display: block; border-radius: 50%; will-change: transform; }
+.pi-aura .b1 { left: 8%; top: 10%; width: 62%; height: 70%; background: radial-gradient(circle, var(--m-base) 0%, transparent 66%); }
+.pi-aura .b2 { left: 34%; top: 30%; width: 56%; height: 64%; background: radial-gradient(circle, var(--m-deep) 0%, transparent 70%); }
+.pi-aura .b3 { left: 20%; top: 0; width: 44%; height: 50%; background: radial-gradient(circle, var(--m-hi) 0%, transparent 70%); opacity: .6; }
+/* overlay 라 검정과 흰 글자 위에서는 보이지 않고 금속 숫자 위에서만 빛난다. */
+.pi-sheen { position: absolute; z-index: 4; top: -20%; bottom: -20%; left: 0; width: 46%; pointer-events: none; mix-blend-mode: overlay; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .95) 50%, transparent); transform: translateX(-160%) rotate(14deg); }
+.pi-tier { position: relative; display: grid; justify-items: center; gap: calc(4 * var(--u)); width: calc(92 * var(--u)); }
+.pi-tier .tier-mark { position: relative; }
+.pi-halo { position: absolute; left: 50%; top: 40%; width: calc(120 * var(--u)); height: calc(120 * var(--u)); margin: calc(-60 * var(--u)) 0 0 calc(-60 * var(--u)); border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--t-champion) 55%, transparent) 0%, transparent 65%); opacity: .35; }
+.pi-tier-label { position: relative; font: 900 calc(13 * var(--u))/1 var(--font-display); letter-spacing: .14em; white-space: nowrap; }
+.pi-spark { position: absolute; width: calc(18 * var(--u)); height: calc(18 * var(--u)); background: #ffffff; opacity: 0; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+
+/* C: 11위부터 decode */
+.pi-decode { display: flex; flex-direction: column; gap: calc(12 * var(--u)); padding: calc(18 * var(--u)) calc(16 * var(--u)); background: var(--bg); color: var(--fg); font-family: var(--font-display); }
+.pi-frame { position: absolute; inset: calc(10 * var(--u)); pointer-events: none; }
+.pi-frame i { position: absolute; width: calc(16 * var(--u)); height: calc(16 * var(--u)); border: 2px solid var(--accent); }
+.pi-frame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.pi-frame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.pi-frame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.pi-frame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.pi-line { height: 2px; background: var(--accent); transform-origin: left; }
+.pi-row { display: grid; gap: calc(6 * var(--u)); }
+.pi-k { font: 800 calc(11 * var(--u))/1 var(--font-display); letter-spacing: .2em; color: var(--fg-3); }
+.pi-crank { font: 900 calc(120 * var(--u))/.8 var(--font-display); letter-spacing: -.02em; color: var(--accent-ink); }
+.pi-decode .pi-avatar { color: var(--t-champion); }
+.pi-cname { font: 400 calc(28 * var(--u))/1.1 var(--font-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pi-chandle { font: 500 calc(12 * var(--u))/1.2 ui-monospace, Menlo, monospace; color: var(--fg-3); }
+.pi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)) calc(12 * var(--u)); padding-top: calc(12 * var(--u)); border-top: 1px solid var(--line); }
+.pi-grid .pi-val { font: 800 calc(26 * var(--u))/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+.pi-wide { grid-column: 1 / -1; }
+
+/* 로딩 막대 */
+.pi-load { position: absolute; z-index: 5; left: calc(16 * var(--u)); right: calc(16 * var(--u)); bottom: calc(14 * var(--u)); display: grid; gap: calc(6 * var(--u)); color: var(--fg-3); font: 700 calc(10.5 * var(--u))/1 var(--font-display); letter-spacing: .14em; }
+.pi-bar { display: block; height: 2px; background: var(--line); }
+.pi-bar b { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+.pi[data-variant=orange] .pi-load { color: var(--accent-fg); }
+.pi[data-variant=orange] .pi-bar { background: rgb(0 0 0 / .18); }
+.pi[data-variant=orange] .pi-bar b { background: var(--accent-fg); }
+.pi:is([data-variant=gold], [data-variant=silver], [data-variant=bronze]) .pi-load { color: var(--medal-fg-3); }
+.pi:is([data-variant=gold], [data-variant=silver], [data-variant=bronze]) .pi-bar { background: var(--medal-line); }
+.pi:is([data-variant=gold], [data-variant=silver], [data-variant=bronze]) .pi-bar b { background: linear-gradient(90deg, var(--m-deep), var(--m-base)); }
