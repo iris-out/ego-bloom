@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 const clock = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
@@ -21,15 +21,26 @@ function tickerItems(rankingData, creatorRankings) {
   return items;
 }
 
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    let timer;
+    // 분이 바뀌는 순간에 맞춰 다시 그린다.
+    const tick = () => { setNow(new Date()); timer = setTimeout(tick, 60000 - (Date.now() % 60000)); };
+    timer = setTimeout(tick, 60000 - (Date.now() % 60000));
+    return () => clearTimeout(timer);
+  }, []);
+  return now;
+}
+
 export default function LiveTicker({ rankingData, creatorRankings }) {
   const items = useMemo(() => tickerItems(rankingData, creatorRankings), [rankingData, creatorRankings]);
-  const updated = rankingData?.updatedAt ? new Date(rankingData.updatedAt) : null;
-  const time = updated && Number.isFinite(updated.getTime()) ? clock.format(updated) : null;
+  const now = useNow();
   const shown = items.length ? items : [{ kind: '수집', text: '랭킹을 불러오는 중' }];
 
   return (
     <div className="bc-ticker" aria-label="실시간 소식">
-      <span className="bc-ticker-live"><span className="bc-live-dot" aria-hidden="true" />LIVE{time && <time dateTime={updated.toISOString()}>{time} KST</time>}</span>
+      <span className="bc-ticker-live"><time dateTime={now.toISOString()}>{clock.format(now)} KST</time></span>
       <div className="bc-ticker-track">
         <div className="bc-ticker-run">
           {[0, 1].map(copy => shown.map((item, i) => (
