@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import { createElement, useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { X, RefreshCw } from 'lucide-react';
 import { formatEloScore, toKST, getCharacterTier } from '../utils/tierCalculator';
 import { proxyThumbnailUrl } from '../utils/imageUtils';
@@ -9,6 +9,7 @@ import CharCard from './ui/CharCard';
 import PlayerCard from './ui/PlayerCard';
 import Num from './ui/Num';
 import { getCreatorTierMeta, formatTierDivision } from '../design/tiers';
+import ProfileIntro from './intro/ProfileIntro';
 
 const BINDER_SLOT_COUNT = 9;
 const TOP_CHAR_PREVIEW_COUNT = 6;
@@ -370,6 +371,26 @@ function Slide4({ profile, stats, activityDays, characters, badges }) {
   );
 }
 
+/** 상위 100위 제작자만 프로필 입장 모션을 다시 본다. */
+function IntroSlide({ profile, stats, score, globalRank }) {
+  const [round, setRound] = useState(0);
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-3 px-4 pb-4">
+      <ProfileIntro
+        key={round}
+        rank={globalRank}
+        creator={{ nickname: profile.nickname || profile.username, handle: profile.username, imageUrl: profile.profileImageUrl, conversations: stats.plotInteractionCount, followers: stats.followerCount, elo: score }}
+        showProgress={false}
+        skippable={false}
+      />
+      <button type="button" className="eb-btn eb-btn-secondary" onClick={event => { event.stopPropagation(); setRound(value => value + 1); }}>
+        <RefreshCw size={14} strokeWidth={2} />다시 보기
+      </button>
+    </div>
+  );
+}
+
+const INTRO_SLIDE = { id: 'intro', label: '입장', component: IntroSlide };
 const SLIDES = [
   { id: 'card', label: '플레이어 카드', component: Slide1 },
   { id: 'summary', label: '제작 기록', component: Slide2 },
@@ -380,6 +401,7 @@ const SLIDES = [
 export default function LiveViewModal({ isOpen, onClose, characters, stats, profile, tier, score, globalRank }) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const sliderRef = useRef(null);
+  const slides = useMemo(() => (globalRank ? [INTRO_SLIDE, ...SLIDES] : SLIDES), [globalRank]);
   const touchStartX = useRef(null);
   const isScrolling = useRef(false);
 
@@ -446,9 +468,9 @@ export default function LiveViewModal({ isOpen, onClose, characters, stats, prof
     if (x < rect.width / 2) {
       goTo(Math.max(0, currentIdx - 1));
     } else {
-      goTo(Math.min(SLIDES.length - 1, currentIdx + 1));
+      goTo(Math.min(slides.length - 1, currentIdx + 1));
     }
-  }, [currentIdx, goTo]);
+  }, [currentIdx, goTo, slides.length]);
 
   // Touch swipe
   const handleTouchStart = useCallback((e) => {
@@ -461,11 +483,11 @@ export default function LiveViewModal({ isOpen, onClose, characters, stats, prof
     if (touchStartX.current === null) return;
     const dx = e.changedTouches[0].clientX - touchStartX.current;
     if (Math.abs(dx) > 40) {
-      if (dx < 0) goTo(Math.min(SLIDES.length - 1, currentIdx + 1));
+      if (dx < 0) goTo(Math.min(slides.length - 1, currentIdx + 1));
       else goTo(Math.max(0, currentIdx - 1));
     }
     touchStartX.current = null;
-  }, [currentIdx, goTo]);
+  }, [currentIdx, goTo, slides.length]);
 
   if (!isOpen) return null;
 
@@ -496,7 +518,7 @@ export default function LiveViewModal({ isOpen, onClose, characters, stats, prof
       >
         {/* Progress segments */}
         <div className="absolute top-3 left-3 right-14 z-[10000] flex items-center gap-1.5">
-          {SLIDES.map((s, i) => (
+          {slides.map((s, i) => (
             <div
               key={s.id}
               className="h-1 flex-1"
@@ -525,7 +547,7 @@ export default function LiveViewModal({ isOpen, onClose, characters, stats, prof
           className="flex overflow-x-auto overflow-y-hidden scrollbar-hide w-full h-full"
           style={{ scrollSnapType: 'x mandatory', scrollBehavior: 'auto', overscrollBehavior: 'contain' }}
         >
-          {SLIDES.map(({ id, label, component: SlideComponent }, index) => (
+          {slides.map(({ id, label, component }, index) => (
             <div
               key={id}
               className="shrink-0 w-full h-full flex flex-col pt-6"
@@ -534,8 +556,8 @@ export default function LiveViewModal({ isOpen, onClose, characters, stats, prof
               role="group"
               aria-label={label}
             >
-              <div className="bc-recap-strip"><span>EGO-BLOOM RECAP</span><span>{label} {index + 1}/{SLIDES.length}</span></div>
-              <div className="min-h-0 flex-1"><SlideComponent {...slideProps} /></div>
+              <div className="bc-recap-strip"><span>EGO-BLOOM RECAP</span><span>{label} {index + 1}/{slides.length}</span></div>
+              <div className="min-h-0 flex-1">{createElement(component, slideProps)}</div>
             </div>
           ))}
         </div>

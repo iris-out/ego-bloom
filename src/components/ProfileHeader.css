@@ -2,7 +2,7 @@
 .creator-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 18px; }
 .creator-hero { position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
 .creator-banner { position: relative; height: 230px; overflow: hidden; background: var(--hatch); }
-.creator-banner img { width: 100%; height: 100%; object-fit: cover; filter: blur(24px); transform: scale(1.15); opacity: .8; }
+.creator-banner img { width: 100%; height: 100%; object-fit: cover; object-position: center 8%; filter: blur(6px); transform: scale(1.06); opacity: .9; }
 .creator-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 20%, var(--surface)); }
 .creator-hero-top { position: relative; z-index: 1; display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-top: -96px; padding: 0 24px; }
 .creator-identity { display: flex; align-items: end; min-width: 0; gap: 20px; }

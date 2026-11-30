@@ -55,7 +55,7 @@ function TopTiles({ plots }) {
   const sum = rows.reduce((total, row) => total + row.delta, 0);
   const tiles = [
     { label: '1위 대화 수', value: first.interactionCount.toLocaleString('ko-KR'), sub: `${first.name} / ${first.creatorNickname || first.creatorHandle || '제타'}`, hot: true },
-    { label: '가장 많이 늘었다', value: `+${most.delta.toLocaleString('ko-KR')}`, sub: most.plot.name },
+    { label: '최고 상승세', value: `+${most.delta.toLocaleString('ko-KR')}`, sub: most.plot.name },
     { label: '증가율 최고', value: percent(fastest.rate), sub: fastest.plot.name },
     { label: '표시 구간 증가 합', value: `+${formatNumber(sum)}`, sub: `${plots.length}개 캐릭터` },
   ];
@@ -423,7 +423,7 @@ export default function PlotRankingList({ rankingData }) {
       setStepIndex((prev) => prev + 1);
       loadingRef.current = false;
     }, 120);
-  }, [hasMore]);
+  }, [hasMore, setStepIndex]);
 
   // IntersectionObserver on sentinel
   useEffect(() => {

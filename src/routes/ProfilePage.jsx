@@ -12,6 +12,9 @@ import Segmented from '../components/ui/Segmented';
 import Logo from '../components/ui/Logo';
 import ThemeToggle from '../components/ui/ThemeToggle';
 import { useRankingData } from '../hooks/useRankingData';
+import { useCreatorRankings } from '../hooks/useCreatorRankings';
+import ProfileIntro from '../components/intro/ProfileIntro';
+import { findRankedCreator, introSeen, markIntroSeen } from '../utils/profileIntro';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 const AchievementsTab = lazyWithRetry(() => import('../components/AchievementsTab'), 'AchievementsTab');
@@ -135,6 +138,14 @@ export default function ProfilePage() {
   const [history, setHistory] = useState(null);
 
   const { data: rankingLatest } = useRankingData();
+  const { data: rankingsData } = useCreatorRankings();
+  const ranked = useMemo(() => findRankedCreator(rankingsData?.rankings, initialCreator), [rankingsData, initialCreator]);
+  const [intro, setIntro] = useState(null);
+  // 상위 100위 제작자를 불러오는 동안 skeleton 대신 입장 모션을 띄운다. 이전 렌더 기준으로 한 번만 시작한다.
+  if (loading && ranked && intro?.id !== ranked.row.id && !introSeen(ranked.row.id)) {
+    setIntro({ id: ranked.row.id, done: false });
+  }
+  const showIntro = ranked && intro?.id === ranked.row.id && !(intro.done && !loading);
 
   useEffect(() => {
     if (!data?.profile?.id || !data.characters) return;
@@ -360,6 +371,24 @@ export default function ProfilePage() {
       if (!signal.aborted) setError(err.message || '오류가 발생했어요.');
     } finally { if (!signal.aborted) setLoading(false); }
   };
+
+  if (showIntro) {
+    const { row, rank } = ranked;
+    return (
+      <div className="min-h-[100dvh]">
+        <ProfilePageHeader onBack={onBack} />
+        <main className="max-w-[1200px] mx-auto px-4 py-4 lg:px-8">
+          <ProfileIntro
+            key={row.id}
+            rank={rank}
+            creator={{ nickname: row.nickname || row.handle, handle: row.handle, imageUrl: row.profile_image_url, conversations: row.plot_interaction_count, followers: row.follower_count, elo: row.elo_score }}
+            ready={!loading}
+            onDone={() => { markIntroSeen(row.id); setIntro(current => ({ ...current, done: true })); }}
+          />
+        </main>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

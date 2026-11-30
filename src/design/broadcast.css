@@ -272,7 +272,7 @@
 }
 
 /* ---------- 리캡 카드 상단 띠 ---------- */
-.bc-recap-strip { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; height: 30px; padding: 0 12px; background: var(--accent); color: var(--accent-fg); font: 900 14px/1 var(--font-display); letter-spacing: .08em; }
+.bc-recap-strip { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; height: 30px; padding: 0 56px 0 12px; background: var(--accent); color: var(--accent-fg); font: 900 14px/1 var(--font-display); letter-spacing: .08em; }
 
 @media (prefers-reduced-motion: reduce) {
   .bc-ticker-run { animation: none; }
